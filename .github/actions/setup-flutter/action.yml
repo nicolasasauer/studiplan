@@ -23,6 +23,13 @@ runs:
           flutter_app/android/app/*.gradle
           flutter_app/android/gradle/wrapper/gradle-wrapper.properties
 
+    # flutter-action unpacks the Windows SDK with `unzip`, which the
+    # windows-latest image no longer ships.
+    - name: Ensure unzip (Windows)
+      if: runner.os == 'Windows'
+      shell: bash
+      run: command -v unzip || choco install unzip -y --no-progress
+
     - name: Set up Flutter
       uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
       with:

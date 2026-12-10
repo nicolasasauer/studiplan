@@ -1,0 +1,37 @@
+name: Set up Flutter
+description: >
+  Installs the Flutter version from flutter_app/.fvmrc (the only place it is
+  set), optionally Java 17 with the Gradle cache, and runs `flutter pub get`.
+
+inputs:
+  java:
+    description: Also install Java 17 and cache Gradle (for Android builds).
+    default: 'false'
+
+runs:
+  using: composite
+  steps:
+    - name: Set up Java 17
+      if: inputs.java == 'true'
+      uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+      with:
+        distribution: temurin
+        java-version: '17'
+        cache: gradle
+        cache-dependency-path: |
+          flutter_app/android/*.gradle
+          flutter_app/android/app/*.gradle
+          flutter_app/android/gradle/wrapper/gradle-wrapper.properties
+
+    - name: Set up Flutter
+      uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+      with:
+        flutter-version-file: flutter_app/.fvmrc
+        channel: stable
+        cache: true
+        pub-cache: true
+
+    - name: Install dependencies
+      shell: bash
+      working-directory: flutter_app
+      run: flutter pub get --enforce-lockfile

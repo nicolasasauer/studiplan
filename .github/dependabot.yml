@@ -1,0 +1,29 @@
+version: 2
+updates:
+  # Flutter/Dart packages of the app.
+  - package-ecosystem: pub
+    directory: /flutter_app
+    schedule:
+      interval: weekly
+      day: monday
+    open-pull-requests-limit: 5
+    groups:
+      pub-minor-patch:
+        update-types: [minor, patch]
+    commit-message:
+      prefix: "deps(pub)"
+
+  # Actions in the workflows and in the local composite action. The pins are
+  # commit SHAs with the version as comment; Dependabot updates both.
+  - package-ecosystem: github-actions
+    directories:
+      - /
+      - /.github/actions/setup-flutter
+    schedule:
+      interval: weekly
+      day: monday
+    groups:
+      github-actions:
+        patterns: ["*"]
+    commit-message:
+      prefix: "deps(actions)"

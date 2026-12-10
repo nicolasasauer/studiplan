@@ -91,7 +91,7 @@ flutter build linux   # Linux-App bauen (nur unter Linux)
 
 - Windows: Visual Studio 2022 mit der Workload "Desktopentwicklung mit C++". Ergebnis in `build/windows/x64/runner/Release/`, der ganze Ordner wird benötigt.
 - Linux: `clang cmake ninja-build pkg-config libgtk-3-dev liblzma-dev`. Ergebnis in `build/linux/x64/release/bundle/`. Für die Dateidialoge (Import/Export) muss `zenity` oder `kdialog` installiert sein.
-- Der Workflow `.github/workflows/flutter-build-desktop.yml` baut beide und stellt sie als Artefakte bereit.
+- Die CI (`.github/workflows/ci.yml`) baut beide bei jedem PR; `.github/workflows/flutter-build-desktop.yml` legt die Pakete jedes Stands auf `main` in den Vorab-Release `desktop-latest`. Signierte Android-Releases entstehen per Tag `v*`, siehe [`docs/CI.md`](../docs/CI.md).
 - Export speichert auf dem Desktop über einen Speichern-Dialog statt über das Teilen-Menü.
 
 ## Serverkonfiguration

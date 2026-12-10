@@ -6,14 +6,14 @@ import 'package:studi_plan/models/study_plan.dart';
 import 'package:studi_plan/utils/number_format.dart';
 
 Lecture _lecture(String name, double ects, {double? grade}) => Lecture(
-      id: name,
-      name: name,
-      ects: ects,
-      season: 'both',
-      color: '#4ECDC4',
-      passed: grade != null,
-      grade: grade,
-    );
+  id: name,
+  name: name,
+  ects: ects,
+  season: 'both',
+  color: '#4ECDC4',
+  passed: grade != null,
+  grade: grade,
+);
 
 void main() {
   group('ECTS', () {
@@ -29,8 +29,7 @@ void main() {
       expect(parseLectureEcts(' 2.25 '), 2.25);
       expect(parseLectureEcts('6'), 6);
       for (final bad in ['', 'abc', '0', '31', '1,3', '-2']) {
-        expect(() => parseLectureEcts(bad), throwsFormatException,
-            reason: bad);
+        expect(() => parseLectureEcts(bad), throwsFormatException, reason: bad);
       }
     });
 
@@ -43,11 +42,16 @@ void main() {
     });
 
     test('totals and the weighted average add halves up', () {
-      final sem = Semester(id: 's1', number: 1, season: 'winter', lectures: [
-        _lecture('A', 1.5, grade: 1.0),
-        _lecture('B', 4.5, grade: 3.0),
-        _lecture('C', 2),
-      ]);
+      final sem = Semester(
+        id: 's1',
+        number: 1,
+        season: 'winter',
+        lectures: [
+          _lecture('A', 1.5, grade: 1.0),
+          _lecture('B', 4.5, grade: 3.0),
+          _lecture('C', 2),
+        ],
+      );
       expect(sem.totalEcts, 8);
       expect(sem.passedEcts, 6);
       // (1.5 * 1.0 + 4.5 * 3.0) / 6

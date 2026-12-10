@@ -1,4 +1,4 @@
-/// German number display and input for ECTS and grades.
+// German number display and input for ECTS and grades.
 
 /// `5`, `1,5`, `7,25`: decimal comma, no trailing zeros, at most
 /// [maxDecimals] places.

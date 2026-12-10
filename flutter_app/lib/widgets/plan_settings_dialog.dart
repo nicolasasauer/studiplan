@@ -50,10 +50,12 @@ class _PlanSettingsDialogState extends State<PlanSettingsDialog> {
   void initState() {
     super.initState();
     _weightAverageGradeByEcts = widget.initialWeightAverageGradeByEcts;
-    _targetCtrl =
-        TextEditingController(text: widget.initialTargetEcts?.toString() ?? '');
-    _startYearCtrl =
-        TextEditingController(text: widget.initialStartYear?.toString() ?? '');
+    _targetCtrl = TextEditingController(
+      text: widget.initialTargetEcts?.toString() ?? '',
+    );
+    _startYearCtrl = TextEditingController(
+      text: widget.initialStartYear?.toString() ?? '',
+    );
     _gradeScale = widget.initialGradeScale;
   }
 
@@ -109,39 +111,51 @@ class _PlanSettingsDialogState extends State<PlanSettingsDialog> {
                 style: TextStyle(color: muted, fontSize: 13),
               ),
               const SizedBox(height: 12),
-              LayoutBuilder(builder: (context, constraints) {
-                // On a phone three segments with icon and check mark do not fit, and
-                // the labels would break mid-word.
-                final narrow = constraints.maxWidth < 360;
-                ButtonSegment<ThemeMode> segment(
-                        ThemeMode mode, IconData icon, String label) =>
-                    ButtonSegment(
-                      value: mode,
-                      icon: narrow ? null : Icon(icon),
-                      label: Text(label, maxLines: 1, softWrap: false),
-                    );
-                return SizedBox(
-                  width: double.infinity,
-                  child: SegmentedButton<ThemeMode>(
-                    key: const ValueKey('theme-mode'),
-                    showSelectedIcon: !narrow,
-                    segments: [
-                      segment(
-                          ThemeMode.system, Icons.brightness_auto_rounded, 'System'),
-                      segment(ThemeMode.light, Icons.light_mode_rounded, 'Hell'),
-                      segment(ThemeMode.dark, Icons.dark_mode_rounded, 'Dunkel'),
-                    ],
-                    selected: {theme.mode},
-                    onSelectionChanged: (selection) =>
-                        context.read<ThemeService>().setMode(selection.first),
-                  ),
-                );
-              }),
-              const SizedBox(height: 24),
-              const Text(
-                'Plan',
-                style: TextStyle(fontWeight: FontWeight.w600),
+              LayoutBuilder(
+                builder: (context, constraints) {
+                  // On a phone three segments with icon and check mark do not fit, and
+                  // the labels would break mid-word.
+                  final narrow = constraints.maxWidth < 360;
+                  ButtonSegment<ThemeMode> segment(
+                    ThemeMode mode,
+                    IconData icon,
+                    String label,
+                  ) => ButtonSegment(
+                    value: mode,
+                    icon: narrow ? null : Icon(icon),
+                    label: Text(label, maxLines: 1, softWrap: false),
+                  );
+                  return SizedBox(
+                    width: double.infinity,
+                    child: SegmentedButton<ThemeMode>(
+                      key: const ValueKey('theme-mode'),
+                      showSelectedIcon: !narrow,
+                      segments: [
+                        segment(
+                          ThemeMode.system,
+                          Icons.brightness_auto_rounded,
+                          'System',
+                        ),
+                        segment(
+                          ThemeMode.light,
+                          Icons.light_mode_rounded,
+                          'Hell',
+                        ),
+                        segment(
+                          ThemeMode.dark,
+                          Icons.dark_mode_rounded,
+                          'Dunkel',
+                        ),
+                      ],
+                      selected: {theme.mode},
+                      onSelectionChanged: (selection) =>
+                          context.read<ThemeService>().setMode(selection.first),
+                    ),
+                  );
+                },
               ),
+              const SizedBox(height: 24),
+              const Text('Plan', style: TextStyle(fontWeight: FontWeight.w600)),
               const SizedBox(height: 12),
               TargetEctsField(
                 controller: _targetCtrl,
@@ -157,9 +171,9 @@ class _PlanSettingsDialogState extends State<PlanSettingsDialog> {
                 decoration: InputDecoration(
                   labelText: 'Studienbeginn (optional)',
                   hintText: 'z. B. 2025',
-                  prefixText:
-                      widget.startSeason == 'winter' ? 'WS ' : 'SS ',
-                  helperText: 'Damit tragen die Semester ihr Jahr, und Focus '
+                  prefixText: widget.startSeason == 'winter' ? 'WS ' : 'SS ',
+                  helperText:
+                      'Damit tragen die Semester ihr Jahr, und Focus '
                       'Flow erkennt das aktuelle.',
                   helperMaxLines: 2,
                 ),

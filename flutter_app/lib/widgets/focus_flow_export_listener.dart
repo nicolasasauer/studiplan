@@ -78,25 +78,32 @@ class _FocusFlowExportListenerState extends State<FocusFlowExportListener> {
     // Still starting: the plan follows in a moment, no need to say so.
     if (!provider.isInitialized) return;
     if (!provider.isLoggedIn) {
-      _toast('Focus Flow möchte den Plan – er wird gesendet, sobald er '
-          'geöffnet ist.');
+      _toast(
+        'Focus Flow möchte den Plan – er wird gesendet, sobald er '
+        'geöffnet ist.',
+      );
       return;
     }
     final plan = provider.plan;
     if (plan.semesters.every((s) => s.lectures.isEmpty)) {
       _pending = false;
-      _toast('Für Focus Flow gibt es nichts zu senden: '
-          'noch keine Veranstaltung in einem Semester.');
+      _toast(
+        'Für Focus Flow gibt es nichts zu senden: '
+        'noch keine Veranstaltung in einem Semester.',
+      );
       return;
     }
     _pending = false;
     _sending = true;
     try {
-      final sent =
-          await FocusFlowHandoff.openLink(FocusFlowHandoff.planLink(plan));
-      _toast(sent
-          ? 'Plan an Focus Flow gesendet'
-          : 'Focus Flow ließ sich nicht öffnen.');
+      final sent = await FocusFlowHandoff.openLink(
+        FocusFlowHandoff.planLink(plan),
+      );
+      _toast(
+        sent
+            ? 'Plan an Focus Flow gesendet'
+            : 'Focus Flow ließ sich nicht öffnen.',
+      );
     } finally {
       _sending = false;
     }

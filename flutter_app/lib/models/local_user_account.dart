@@ -2,10 +2,7 @@ class LocalUserAccount {
   final String username;
   final String? passwordHash;
 
-  const LocalUserAccount({
-    required this.username,
-    this.passwordHash,
-  });
+  const LocalUserAccount({required this.username, this.passwordHash});
 
   factory LocalUserAccount.fromJson(Map<String, dynamic> json) {
     return LocalUserAccount(
@@ -15,7 +12,7 @@ class LocalUserAccount {
   }
 
   Map<String, dynamic> toJson() => {
-        'username': username,
-        'passwordHash': passwordHash,
-      };
+    'username': username,
+    'passwordHash': passwordHash,
+  };
 }

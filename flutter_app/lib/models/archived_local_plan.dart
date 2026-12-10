@@ -27,7 +27,8 @@ class ArchivedLocalPlan {
       id: json['id'] as String? ?? '',
       username: json['username'] as String? ?? '',
       passwordHash: json['passwordHash'] as String?,
-      archivedAt: DateTime.tryParse(json['archivedAt'] as String? ?? '') ??
+      archivedAt:
+          DateTime.tryParse(json['archivedAt'] as String? ?? '') ??
           DateTime.fromMillisecondsSinceEpoch(0),
       sharedAs: json['sharedAs'] as String?,
       plan: rawPlan is Map
@@ -37,11 +38,11 @@ class ArchivedLocalPlan {
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'username': username,
-        'passwordHash': passwordHash,
-        'archivedAt': archivedAt.toUtc().toIso8601String(),
-        'sharedAs': sharedAs,
-        'plan': plan.toJson(),
-      };
+    'id': id,
+    'username': username,
+    'passwordHash': passwordHash,
+    'archivedAt': archivedAt.toUtc().toIso8601String(),
+    'sharedAs': sharedAs,
+    'plan': plan.toJson(),
+  };
 }

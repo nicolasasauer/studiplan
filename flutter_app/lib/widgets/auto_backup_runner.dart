@@ -27,10 +27,12 @@ class _AutoBackupRunnerState extends State<AutoBackupRunner> {
   @override
   void initState() {
     super.initState();
-    _lifecycle = AppLifecycleListener(onResume: () {
-      _armed = true;
-      _tryBackup();
-    });
+    _lifecycle = AppLifecycleListener(
+      onResume: () {
+        _armed = true;
+        _tryBackup();
+      },
+    );
   }
 
   @override

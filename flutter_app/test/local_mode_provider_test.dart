@@ -38,8 +38,10 @@ void main() {
       await provider.switchLocalPlan(bachelor);
       expect(provider.plan.planName, 'Bachelor');
       await provider.updatePlanName('Informatik B.Sc.');
-      expect(provider.localPlans.map((p) => p.name),
-          ['Informatik B.Sc.', 'Master']);
+      expect(provider.localPlans.map((p) => p.name), [
+        'Informatik B.Sc.',
+        'Master',
+      ]);
 
       await provider.switchLocalPlan(master);
       provider.dispose();
@@ -47,8 +49,10 @@ void main() {
       // Nach dem Neustart: beide Pläne, der zuletzt geöffnete ist offen.
       final restarted = StudyPlanProvider();
       await restarted.initialize();
-      expect(restarted.localPlans.map((p) => p.name),
-          ['Informatik B.Sc.', 'Master']);
+      expect(restarted.localPlans.map((p) => p.name), [
+        'Informatik B.Sc.',
+        'Master',
+      ]);
       expect(restarted.currentLocalPlanId, master);
       expect(restarted.plan.regularSemesters, 4);
       expect(restarted.plan.startSeason, 'summer');
@@ -88,19 +92,27 @@ void main() {
       await provider.initialize();
       await provider.initializePlan('Vorhanden', 2, 'winter');
 
-      final err = await provider.importJson(jsonEncode(
-          StudyPlan(planName: 'Importiert', isConfigured: true).toJson()));
+      final err = await provider.importJson(
+        jsonEncode(
+          StudyPlan(planName: 'Importiert', isConfigured: true).toJson(),
+        ),
+      );
 
       expect(err, isNull);
       expect(provider.plan.planName, 'Importiert');
-      expect(provider.localPlans.map((p) => p.name),
-          ['Vorhanden', 'Importiert']);
+      expect(provider.localPlans.map((p) => p.name), [
+        'Vorhanden',
+        'Importiert',
+      ]);
       provider.dispose();
     });
 
     test('turns former local users into plans', () async {
       final alice = StudyPlan(
-          planName: 'Informatik B.Sc.', isConfigured: true, regularSemesters: 7);
+        planName: 'Informatik B.Sc.',
+        isConfigured: true,
+        regularSemesters: 7,
+      );
       // Mit Standardnamen: der Benutzername wird zum Plannamen.
       final bob = StudyPlan(isConfigured: true);
       final archived = StudyPlan(planName: 'Freigegeben', isConfigured: true);
@@ -113,10 +125,12 @@ void main() {
           {'username': 'Bob', 'passwordHash': null},
           {'username': 'Leer', 'passwordHash': null},
         ]),
-        'sp_plan_local_${base64Url.encode(utf8.encode('Alice'))}':
-            jsonEncode(alice.toJson()),
-        'sp_plan_local_${base64Url.encode(utf8.encode('Bob'))}':
-            jsonEncode(bob.toJson()),
+        'sp_plan_local_${base64Url.encode(utf8.encode('Alice'))}': jsonEncode(
+          alice.toJson(),
+        ),
+        'sp_plan_local_${base64Url.encode(utf8.encode('Bob'))}': jsonEncode(
+          bob.toJson(),
+        ),
         'sp_local_archive': jsonEncode([
           {
             'id': 'x',
@@ -131,8 +145,11 @@ void main() {
       await provider.initialize();
 
       expect(provider.isLoggedIn, isTrue);
-      expect(provider.localPlans.map((p) => p.name),
-          ['Informatik B.Sc.', 'Bob', 'Freigegeben']);
+      expect(provider.localPlans.map((p) => p.name), [
+        'Informatik B.Sc.',
+        'Bob',
+        'Freigegeben',
+      ]);
       // Der zuletzt angemeldete Benutzer wird zum geöffneten Plan.
       expect(provider.plan.planName, 'Bob');
 
@@ -141,7 +158,9 @@ void main() {
       expect(prefs.getString('sp_local_archive'), isNull);
       expect(prefs.getString('sp_user'), isNull);
       expect(
-          prefs.getKeys().where((k) => k.startsWith('sp_plan_local_')), isEmpty);
+        prefs.getKeys().where((k) => k.startsWith('sp_plan_local_')),
+        isEmpty,
+      );
       provider.dispose();
 
       // Die Umstellung läuft nur einmal.
@@ -186,88 +205,99 @@ void main() {
       provider.dispose();
     });
 
-    test('updates a lecture even when it is moved to another semester', () async {
-      SharedPreferences.setMockInitialValues({});
-      final provider = StudyPlanProvider();
+    test(
+      'updates a lecture even when it is moved to another semester',
+      () async {
+        SharedPreferences.setMockInitialValues({});
+        final provider = StudyPlanProvider();
 
-      await provider.initialize();
-      await provider.enterLocalMode();
-      await provider.initializePlan('Dana Plan', 2, 'winter');
-      final firstId = provider.plan.semesters[0].id;
-      final secondId = provider.plan.semesters[1].id;
+        await provider.initialize();
+        await provider.enterLocalMode();
+        await provider.initializePlan('Dana Plan', 2, 'winter');
+        final firstId = provider.plan.semesters[0].id;
+        final secondId = provider.plan.semesters[1].id;
 
-      final original = Lecture(
-        id: 'l1',
-        name: 'Mathe',
-        ects: 5,
-        season: 'winter',
-        color: '#FF6B6B',
-        semesterId: firstId,
-      );
-      await provider.addLecture(original, firstId);
+        final original = Lecture(
+          id: 'l1',
+          name: 'Mathe',
+          ects: 5,
+          season: 'winter',
+          color: '#FF6B6B',
+          semesterId: firstId,
+        );
+        await provider.addLecture(original, firstId);
 
-      await provider.updateLecture(
-        original.copyWith(
-          name: 'Mathe II',
-          semesterId: secondId,
-          passed: true,
-        ),
-      );
+        await provider.updateLecture(
+          original.copyWith(
+            name: 'Mathe II',
+            semesterId: secondId,
+            passed: true,
+          ),
+        );
 
-      final firstSemester = provider.plan.semesters.firstWhere(
-        (semester) => semester.id == firstId,
-      );
-      final secondSemester = provider.plan.semesters.firstWhere(
-        (semester) => semester.id == secondId,
-      );
+        final firstSemester = provider.plan.semesters.firstWhere(
+          (semester) => semester.id == firstId,
+        );
+        final secondSemester = provider.plan.semesters.firstWhere(
+          (semester) => semester.id == secondId,
+        );
 
-      expect(firstSemester.lectures, isEmpty);
-      expect(secondSemester.lectures, hasLength(1));
-      expect(secondSemester.lectures.first.name, 'Mathe II');
-      expect(secondSemester.lectures.first.passed, isTrue);
+        expect(firstSemester.lectures, isEmpty);
+        expect(secondSemester.lectures, hasLength(1));
+        expect(secondSemester.lectures.first.name, 'Mathe II');
+        expect(secondSemester.lectures.first.passed, isTrue);
 
-      provider.dispose();
-    });
+        provider.dispose();
+      },
+    );
 
-    test('can toggle a legacy semester lecture by id even without semester hint', () async {
-      SharedPreferences.setMockInitialValues({});
-      final provider = StudyPlanProvider();
+    test(
+      'can toggle a legacy semester lecture by id even without semester hint',
+      () async {
+        SharedPreferences.setMockInitialValues({});
+        final provider = StudyPlanProvider();
 
-      await provider.initialize();
-      await provider.enterLocalMode();
+        await provider.initialize();
+        await provider.enterLocalMode();
 
-      final err = await provider.importJson(jsonEncode({
-        'planName': 'Legacy',
-        'regularSemesters': 1,
-        'startSeason': 'winter',
-        'isConfigured': true,
-        'semesters': [
-          {
-            'id': 'semester-1',
-            'number': 1,
-            'season': 'winter',
-            'lectures': [
+        final err = await provider.importJson(
+          jsonEncode({
+            'planName': 'Legacy',
+            'regularSemesters': 1,
+            'startSeason': 'winter',
+            'isConfigured': true,
+            'semesters': [
               {
-                'id': 'l1',
-                'name': 'Physik',
-                'ects': 6,
+                'id': 'semester-1',
+                'number': 1,
                 'season': 'winter',
-                'color': '#45B7D1',
+                'lectures': [
+                  {
+                    'id': 'l1',
+                    'name': 'Physik',
+                    'ects': 6,
+                    'season': 'winter',
+                    'color': '#45B7D1',
+                  },
+                ],
               },
             ],
-          },
-        ],
-        'parkingLot': [],
-      }));
+            'parkingLot': [],
+          }),
+        );
 
-      expect(err, isNull);
-      expect(provider.plan.semesters.first.lectures.first.semesterId, 'semester-1');
+        expect(err, isNull);
+        expect(
+          provider.plan.semesters.first.lectures.first.semesterId,
+          'semester-1',
+        );
 
-      await provider.toggleLecturePassed('l1', null);
+        await provider.toggleLecturePassed('l1', null);
 
-      expect(provider.plan.semesters.first.lectures.first.passed, isTrue);
+        expect(provider.plan.semesters.first.lectures.first.passed, isTrue);
 
-      provider.dispose();
-    });
+        provider.dispose();
+      },
+    );
   });
 }

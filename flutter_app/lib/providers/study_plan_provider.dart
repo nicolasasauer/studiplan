@@ -72,13 +72,14 @@ class StudyPlanProvider extends ChangeNotifier {
   StudyPlanProvider({
     StorageService? storage,
     ApiService Function(String baseUrl)? apiFactory,
-  })  : _storage = storage ?? StorageService(),
-        _apiFactory = apiFactory ?? ApiService.new;
+  }) : _storage = storage ?? StorageService(),
+       _apiFactory = apiFactory ?? ApiService.new;
 
   String get baseUrl => _baseUrl;
   StudyPlan get plan => _plan;
   bool get isInitialized => _isInitialized;
   bool get isLoading => _isLoading;
+
   /// Ob ein Plan geöffnet ist: lokal immer, sobald die Pläne geladen sind,
   /// im Servermodus nach der Anmeldung.
   bool get isLoggedIn =>
@@ -109,8 +110,9 @@ class StudyPlanProvider extends ChangeNotifier {
         if (savedUser != null) {
           currentUser = savedUser['username'];
           authToken = savedUser['token'];
-          _hasUnsyncedChanges =
-              await _storage.loadUnsyncedChanges(currentUser!);
+          _hasUnsyncedChanges = await _storage.loadUnsyncedChanges(
+            currentUser!,
+          );
           final saved = await _storage.loadPlan(
             username: currentUser,
             fallbackToLegacy: true,
@@ -171,13 +173,13 @@ class StudyPlanProvider extends ChangeNotifier {
         currentUser = r.data!['username'] as String;
         authToken = r.data!['token'] as String;
         _localMode = false;
-        _plan = await _storage.loadPlan(
+        _plan =
+            await _storage.loadPlan(
               username: currentUser,
               fallbackToLegacy: true,
             ) ??
             StudyPlan();
-        _hasUnsyncedChanges =
-            await _storage.loadUnsyncedChanges(currentUser!);
+        _hasUnsyncedChanges = await _storage.loadUnsyncedChanges(currentUser!);
         await _storage.saveUser(currentUser!, authToken!);
         await _storage.saveLocalMode(false);
         await refreshPlanFromServer();
@@ -289,12 +291,16 @@ class StudyPlanProvider extends ChangeNotifier {
   }) async {
     if (!_localMode || _localPlanId == null) {
       return const ShareLocalPlanResult(
-          ShareLocalPlanStatus.failed, 'Kein lokaler Plan geöffnet');
+        ShareLocalPlanStatus.failed,
+        'Kein lokaler Plan geöffnet',
+      );
     }
     final url = serverUrl.trim().replaceAll(RegExp(r'/+$'), '');
     if (url.isEmpty) {
       return const ShareLocalPlanResult(
-          ShareLocalPlanStatus.failed, 'Server-URL fehlt');
+        ShareLocalPlanStatus.failed,
+        'Server-URL fehlt',
+      );
     }
 
     _isLoading = true;
@@ -305,7 +311,9 @@ class StudyPlanProvider extends ChangeNotifier {
         final passwordError = ApiService.checkNewPassword(password);
         if (passwordError != null) {
           return ShareLocalPlanResult(
-              ShareLocalPlanStatus.failed, passwordError);
+            ShareLocalPlanStatus.failed,
+            passwordError,
+          );
         }
       }
       final auth = createAccount
@@ -313,7 +321,9 @@ class StudyPlanProvider extends ChangeNotifier {
           : await api.login(username.trim(), password);
       if (auth.requiresPassword) {
         return const ShareLocalPlanResult(
-            ShareLocalPlanStatus.requiresPassword, 'Passwort erforderlich');
+          ShareLocalPlanStatus.requiresPassword,
+          'Passwort erforderlich',
+        );
       }
       if (!auth.isSuccess || auth.data == null) {
         final error = auth.error == 'HTTP 404'
@@ -332,8 +342,10 @@ class StudyPlanProvider extends ChangeNotifier {
         if (r.isSuccess && r.data != null) {
           serverPlan = StudyPlan.fromJson(r.data!);
         } else if (r.error != 'HTTP 404') {
-          return ShareLocalPlanResult(ShareLocalPlanStatus.failed,
-              'Plan auf dem Server nicht lesbar: ${r.error}');
+          return ShareLocalPlanResult(
+            ShareLocalPlanStatus.failed,
+            'Plan auf dem Server nicht lesbar: ${r.error}',
+          );
         }
       }
       final serverHasPlan = serverPlan?.isEffectivelyConfigured ?? false;
@@ -431,10 +443,10 @@ class StudyPlanProvider extends ChangeNotifier {
         await _storage.savePlan(_plan, username: username);
         notifyListeners();
       } catch (e) {
-        print('Failed to parse server plan: $e');
+        debugPrint('Failed to parse server plan: $e');
       }
     } else if (r.error != null) {
-      print('Plan refresh failed: ${r.error}');
+      debugPrint('Plan refresh failed: ${r.error}');
     }
   }
 
@@ -483,11 +495,10 @@ class StudyPlanProvider extends ChangeNotifier {
     while (_canSyncRemote) {
       final username = currentUser!;
       final revision = _localRevision;
-      final result =
-          await _api.savePlan(username, authToken!, _plan.toJson());
+      final result = await _api.savePlan(username, authToken!, _plan.toJson());
       if (currentUser != username) return false;
       if (!result.isSuccess) {
-        print('Remote save failed, will retry: ${result.error}');
+        debugPrint('Remote save failed, will retry: ${result.error}');
         return false;
       }
       // Während des Uploads lokal geändert: neuen Stand hochladen.
@@ -553,7 +564,9 @@ class StudyPlanProvider extends ChangeNotifier {
   static const Object _keep = Object();
 
   Future<void> updatePlanName(String name) async {
-    _plan.planName = name.trim().isEmpty ? StudyPlan.defaultPlanName : name.trim();
+    _plan.planName = name.trim().isEmpty
+        ? StudyPlan.defaultPlanName
+        : name.trim();
     await _save();
   }
 
@@ -566,7 +579,9 @@ class StudyPlanProvider extends ChangeNotifier {
     try {
       final lastNum = _plan.semesters.isEmpty
           ? 0
-          : _plan.semesters.map((s) => s.number).reduce((a, b) => a > b ? a : b);
+          : _plan.semesters
+                .map((s) => s.number)
+                .reduce((a, b) => a > b ? a : b);
       final lastSeason = _plan.semesters.isEmpty
           ? (_plan.startSeason == 'winter' ? 'summer' : 'winter')
           : _plan.semesters.last.season;
@@ -576,7 +591,7 @@ class StudyPlanProvider extends ChangeNotifier {
       );
       await _save();
     } catch (e) {
-      print('Error in addSemester: $e');
+      debugPrint('Error in addSemester: $e');
       rethrow;
     }
   }
@@ -585,7 +600,7 @@ class StudyPlanProvider extends ChangeNotifier {
     try {
       final sem = _plan.semesters.firstWhereOrNull((s) => s.id == semesterId);
       if (sem == null) {
-        print('Warning: Semester $semesterId not found for removal');
+        debugPrint('Warning: Semester $semesterId not found for removal');
         return;
       }
       for (final l in sem.lectures) {
@@ -594,7 +609,7 @@ class StudyPlanProvider extends ChangeNotifier {
       _plan.semesters.removeWhere((s) => s.id == semesterId);
       await _save();
     } catch (e) {
-      print('Error in removeSemester: $e');
+      debugPrint('Error in removeSemester: $e');
       rethrow;
     }
   }
@@ -604,7 +619,9 @@ class StudyPlanProvider extends ChangeNotifier {
       if (semesterId != null) {
         final sem = _plan.semesters.firstWhereOrNull((s) => s.id == semesterId);
         if (sem == null) {
-          print('Warning: Semester $semesterId not found for adding lecture');
+          debugPrint(
+            'Warning: Semester $semesterId not found for adding lecture',
+          );
           return;
         }
         sem.lectures.add(lecture.copyWith(semesterId: semesterId));
@@ -613,7 +630,7 @@ class StudyPlanProvider extends ChangeNotifier {
       }
       await _save();
     } catch (e) {
-      print('Error in addLecture: $e');
+      debugPrint('Error in addLecture: $e');
       rethrow;
     }
   }
@@ -622,13 +639,15 @@ class StudyPlanProvider extends ChangeNotifier {
     try {
       final location = _findLectureLocation(updated.id);
       if (location == null) {
-        print('Warning: Lecture ${updated.id} not found for update');
+        debugPrint('Warning: Lecture ${updated.id} not found for update');
         return;
       }
 
       if (location.semesterId == updated.semesterId) {
         if (location.semesterId != null) {
-          final sem = _plan.semesters.firstWhereOrNull((s) => s.id == location.semesterId);
+          final sem = _plan.semesters.firstWhereOrNull(
+            (s) => s.id == location.semesterId,
+          );
           if (sem != null && location.index < sem.lectures.length) {
             sem.lectures[location.index] = updated.copyWith(
               semesterId: location.semesterId,
@@ -644,7 +663,7 @@ class StudyPlanProvider extends ChangeNotifier {
 
       await _save();
     } catch (e) {
-      print('Error in updateLecture: $e');
+      debugPrint('Error in updateLecture: $e');
       rethrow;
     }
   }
@@ -660,25 +679,30 @@ class StudyPlanProvider extends ChangeNotifier {
     try {
       final location = _findLectureLocation(id);
       if (location == null) {
-        print('Warning: Lecture $id not found for toggle passed');
+        debugPrint('Warning: Lecture $id not found for toggle passed');
         return;
       }
 
       if (location.semesterId != null) {
-        final sem = _plan.semesters.firstWhereOrNull((s) => s.id == location.semesterId);
+        final sem = _plan.semesters.firstWhereOrNull(
+          (s) => s.id == location.semesterId,
+        );
         if (sem != null && location.index < sem.lectures.length) {
           final lecture = sem.lectures[location.index];
-          sem.lectures[location.index] = lecture.copyWith(passed: !lecture.passed);
+          sem.lectures[location.index] = lecture.copyWith(
+            passed: !lecture.passed,
+          );
         }
       } else if (location.index < _plan.parkingLot.length) {
         final lecture = _plan.parkingLot[location.index];
-        _plan.parkingLot[location.index] =
-            lecture.copyWith(passed: !lecture.passed);
+        _plan.parkingLot[location.index] = lecture.copyWith(
+          passed: !lecture.passed,
+        );
       }
 
       await _save();
     } catch (e) {
-      print('Error in toggleLecturePassed: $e');
+      debugPrint('Error in toggleLecturePassed: $e');
       rethrow;
     }
   }
@@ -707,8 +731,7 @@ class StudyPlanProvider extends ChangeNotifier {
     if (toSemesterId == null) {
       target = _plan.parkingLot;
     } else {
-      final sem =
-          _plan.semesters.firstWhereOrNull((s) => s.id == toSemesterId);
+      final sem = _plan.semesters.firstWhereOrNull((s) => s.id == toSemesterId);
       if (sem == null) return false;
       target = sem.lectures;
     }
@@ -716,8 +739,7 @@ class StudyPlanProvider extends ChangeNotifier {
     final source = from.semesterId == null
         ? _plan.parkingLot
         : _plan.semesters.firstWhere((s) => s.id == from.semesterId).lectures;
-    if (identical(source, target) &&
-        (index == null || index == from.index)) {
+    if (identical(source, target) && (index == null || index == from.index)) {
       return false;
     }
 
@@ -736,7 +758,9 @@ class StudyPlanProvider extends ChangeNotifier {
   ) async {
     Lecture? lecture;
     if (fromSemesterId != null) {
-      final sem = _plan.semesters.firstWhereOrNull((s) => s.id == fromSemesterId);
+      final sem = _plan.semesters.firstWhereOrNull(
+        (s) => s.id == fromSemesterId,
+      );
       if (sem != null) {
         final idx = sem.lectures.indexWhere((l) => l.id == lectureId);
         if (idx != -1) {
@@ -754,9 +778,13 @@ class StudyPlanProvider extends ChangeNotifier {
 
     final toSem = _plan.semesters.firstWhereOrNull((s) => s.id == toSemesterId);
     if (toSem == null) {
-      print('Warning: target semester $toSemesterId not found for lecture move');
+      debugPrint(
+        'Warning: target semester $toSemesterId not found for lecture move',
+      );
       if (fromSemesterId != null) {
-        final origin = _plan.semesters.firstWhereOrNull((s) => s.id == fromSemesterId);
+        final origin = _plan.semesters.firstWhereOrNull(
+          (s) => s.id == fromSemesterId,
+        );
         if (origin != null) {
           origin.lectures.add(lecture);
         } else {
@@ -899,7 +927,9 @@ class StudyPlanProvider extends ChangeNotifier {
       }
       final next = remaining.first;
       await _activateLocalPlan(
-          next.id, await _storage.loadLocalPlan(next.id) ?? StudyPlan());
+        next.id,
+        await _storage.loadLocalPlan(next.id) ?? StudyPlan(),
+      );
     }
     notifyListeners();
   }
@@ -921,8 +951,8 @@ class StudyPlanProvider extends ChangeNotifier {
   /// Lädt die lokalen Pläne (nach der Umstellung von lokalen Benutzern) und
   /// öffnet den zuletzt benutzten. Gibt es noch keinen, wird einer angelegt.
   Future<void> _openLocalPlans() async {
-    final ids = await _storage.loadLocalPlanIds() ??
-        await _migrateLocalUsersToPlans();
+    final ids =
+        await _storage.loadLocalPlanIds() ?? await _migrateLocalUsersToPlans();
     final summaries = <LocalPlanSummary>[];
     final plans = <String, StudyPlan>{};
     for (final id in ids) {
@@ -953,8 +983,8 @@ class StudyPlanProvider extends ChangeNotifier {
     final savedLocalUser = savedUser?['token'] == null
         ? null
         : savedUser!['token']!.startsWith('local-session:')
-            ? savedUser['username']
-            : null;
+        ? savedUser['username']
+        : null;
 
     Future<String> adopt(StudyPlan plan, String fallbackName) async {
       if (plan.planName == StudyPlan.defaultPlanName &&
@@ -1005,15 +1035,17 @@ class StudyPlanProvider extends ChangeNotifier {
 
   ({String? semesterId, int index})? _findLectureLocation(String lectureId) {
     for (final semester in _plan.semesters) {
-      final index =
-          semester.lectures.indexWhere((lecture) => lecture.id == lectureId);
+      final index = semester.lectures.indexWhere(
+        (lecture) => lecture.id == lectureId,
+      );
       if (index != -1) {
         return (semesterId: semester.id, index: index);
       }
     }
 
-    final parkingIndex =
-        _plan.parkingLot.indexWhere((lecture) => lecture.id == lectureId);
+    final parkingIndex = _plan.parkingLot.indexWhere(
+      (lecture) => lecture.id == lectureId,
+    );
     if (parkingIndex != -1) {
       return (semesterId: null, index: parkingIndex);
     }
@@ -1023,8 +1055,9 @@ class StudyPlanProvider extends ChangeNotifier {
 
   void _removeLectureAt(({String? semesterId, int index}) location) {
     if (location.semesterId != null) {
-      final semester =
-          _plan.semesters.firstWhere((s) => s.id == location.semesterId);
+      final semester = _plan.semesters.firstWhere(
+        (s) => s.id == location.semesterId,
+      );
       semester.lectures.removeAt(location.index);
     } else {
       _plan.parkingLot.removeAt(location.index);
@@ -1033,8 +1066,9 @@ class StudyPlanProvider extends ChangeNotifier {
 
   void _insertLecture(Lecture lecture, String? semesterId) {
     if (semesterId != null) {
-      final semesterIndex =
-          _plan.semesters.indexWhere((s) => s.id == semesterId);
+      final semesterIndex = _plan.semesters.indexWhere(
+        (s) => s.id == semesterId,
+      );
       if (semesterIndex != -1) {
         _plan.semesters[semesterIndex].lectures.add(
           lecture.copyWith(semesterId: semesterId),

@@ -103,19 +103,14 @@ void main() {
     (tester) async {
       final storage = _DelayedStorageService(
         localMode: true,
-        savedUser: const {
-          'username': 'Nico',
-          'token': 'local-session:Nico',
-        },
+        savedUser: const {'username': 'Nico', 'token': 'local-session:Nico'},
         localUsers: const [LocalUserAccount(username: 'Nico')],
         savedPlan: StudyPlan(
           planName: 'Nico Plan',
           regularSemesters: 6,
           startSeason: 'winter',
           isConfigured: true,
-          semesters: [
-            Semester(id: 'semester-1', number: 1, season: 'winter'),
-          ],
+          semesters: [Semester(id: 'semester-1', number: 1, season: 'winter')],
         ),
       );
       final provider = StudyPlanProvider(storage: storage);
@@ -148,10 +143,7 @@ void main() {
     (tester) async {
       final storage = _DelayedStorageService(
         localMode: true,
-        savedUser: const {
-          'username': 'Nico',
-          'token': 'local-session:Nico',
-        },
+        savedUser: const {'username': 'Nico', 'token': 'local-session:Nico'},
         localUsers: const [LocalUserAccount(username: 'Nico')],
         savedPlan: StudyPlan.fromJson({
           'planName': 'Altbestand',

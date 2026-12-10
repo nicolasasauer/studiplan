@@ -20,7 +20,8 @@ class Semester {
     final id = json['id'] is String && (json['id'] as String).isNotEmpty
         ? json['id'] as String
         : 'semester-$number';
-    final season = json['season'] is String &&
+    final season =
+        json['season'] is String &&
             (json['season'] == 'winter' || json['season'] == 'summer')
         ? json['season'] as String
         : 'winter';
@@ -34,20 +35,15 @@ class Semester {
         })
         .toList();
 
-    return Semester(
-      id: id,
-      number: number,
-      season: season,
-      lectures: lectures,
-    );
+    return Semester(id: id, number: number, season: season, lectures: lectures);
   }
 
   Map<String, dynamic> toJson() => {
-        'id': id,
-        'number': number,
-        'season': season,
-        'lectures': lectures.map((l) => l.toJson()).toList(),
-      };
+    'id': id,
+    'number': number,
+    'season': season,
+    'lectures': lectures.map((l) => l.toJson()).toList(),
+  };
 
   double get totalEcts => lectures.fold(0.0, (s, l) => s + l.ects);
   double get passedEcts =>
@@ -61,8 +57,10 @@ class Semester {
           graded.length;
     }
 
-    final totalWeightedEcts =
-        graded.fold<double>(0, (sum, lecture) => sum + lecture.ects);
+    final totalWeightedEcts = graded.fold<double>(
+      0,
+      (sum, lecture) => sum + lecture.ects,
+    );
     if (totalWeightedEcts == 0) return null;
 
     final weightedTotal = graded.fold<double>(

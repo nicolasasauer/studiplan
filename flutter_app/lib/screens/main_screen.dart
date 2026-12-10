@@ -40,9 +40,9 @@ class _MainScreenState extends State<MainScreen> {
 
   final _listScroll = ScrollController();
   final _listViewport = GlobalKey();
-  late final LectureDragController _drag =
-      LectureDragController(onDrop: _onLectureDrop)
-        ..attachList(_listScroll, _listViewport);
+  late final LectureDragController _drag = LectureDragController(
+    onDrop: _onLectureDrop,
+  )..attachList(_listScroll, _listViewport);
 
   @override
   void dispose() {
@@ -65,8 +65,7 @@ class _MainScreenState extends State<MainScreen> {
   }
 
   /// A lecture was dragged onto [target]: move it and offer to undo.
-  Future<void> _onLectureDrop(
-      LectureDragData data, DropTargetId target) async {
+  Future<void> _onLectureDrop(LectureDragData data, DropTargetId target) async {
     final p = context.read<StudyPlanProvider>();
     final from = p.locateLecture(data.lectureId);
     final lecture = _lectureById(p, data.lectureId);
@@ -81,27 +80,32 @@ class _MainScreenState extends State<MainScreen> {
         : '${p.plan.semesters.firstWhere((s) => s.id == to).number}. Semester';
     ScaffoldMessenger.of(context)
       ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(
-        content: Text('${lecture.name} → $where'),
-        // Long enough to reach "Rückgängig" after noticing a wrong drop.
-        duration: const Duration(seconds: 8),
-        // With an action the bar would otherwise stay until dismissed.
-        persist: false,
-        action: SnackBarAction(
-          label: 'Rückgängig',
-          onPressed: () async {
-            final back = await p.moveLecture(data.lectureId, from.semesterId,
-                index: from.index);
-            // Its old semester was deleted in the meantime: the parking lot
-            // is where that semester's lectures went, too.
-            if (!back &&
-                from.semesterId != null &&
-                p.plan.semesters.every((s) => s.id != from.semesterId)) {
-              await p.moveLecture(data.lectureId, null);
-            }
-          },
+      ..showSnackBar(
+        SnackBar(
+          content: Text('${lecture.name} → $where'),
+          // Long enough to reach "Rückgängig" after noticing a wrong drop.
+          duration: const Duration(seconds: 8),
+          // With an action the bar would otherwise stay until dismissed.
+          persist: false,
+          action: SnackBarAction(
+            label: 'Rückgängig',
+            onPressed: () async {
+              final back = await p.moveLecture(
+                data.lectureId,
+                from.semesterId,
+                index: from.index,
+              );
+              // Its old semester was deleted in the meantime: the parking lot
+              // is where that semester's lectures went, too.
+              if (!back &&
+                  from.semesterId != null &&
+                  p.plan.semesters.every((s) => s.id != from.semesterId)) {
+                await p.moveLecture(data.lectureId, null);
+              }
+            },
+          ),
         ),
-      ));
+      );
   }
 
   static bool get _isDesktop =>
@@ -109,8 +113,9 @@ class _MainScreenState extends State<MainScreen> {
 
   void _toast(String text, {Color? color}) {
     if (!mounted) return;
-    ScaffoldMessenger.of(context)
-        .showSnackBar(SnackBar(content: Text(text), backgroundColor: color));
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text(text), backgroundColor: color));
   }
 
   Future<void> _export(StudyPlanProvider p) async {
@@ -137,9 +142,11 @@ class _MainScreenState extends State<MainScreen> {
           if (saved == null) return;
           // Android hands back a content:// URI, which means nothing to
           // the user, so only desktop paths are shown.
-          _toast(saved.scheme == 'file'
-              ? 'Plan gespeichert: ${saved.toFilePath()}'
-              : 'Plan gespeichert');
+          _toast(
+            saved.scheme == 'file'
+                ? 'Plan gespeichert: ${saved.toFilePath()}'
+                : 'Plan gespeichert',
+          );
         case ExportAction.share:
           final dir = await getTemporaryDirectory();
           final file = File('${dir.path}/studi_plan_export.json');
@@ -157,14 +164,14 @@ class _MainScreenState extends State<MainScreen> {
   }
 
   Future<void> _openBackupSettings() => showDialog<void>(
-        context: context,
-        builder: (_) => const BackupSettingsDialog(),
-      );
+    context: context,
+    builder: (_) => const BackupSettingsDialog(),
+  );
 
   Future<void> _openPlanList() => showDialog<void>(
-        context: context,
-        builder: (_) => const PlanListDialog(),
-      );
+    context: context,
+    builder: (_) => const PlanListDialog(),
+  );
 
   Future<void> _shareLocalPlan() async {
     final shared = await showDialog<bool>(
@@ -173,11 +180,15 @@ class _MainScreenState extends State<MainScreen> {
       builder: (_) => const ShareLocalPlanDialog(),
     );
     if (shared == true && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-        content: Text('Plan wird jetzt mit dem Server synchronisiert. '
-            'Die lokale Kopie bleibt im lokalen Modus erhalten.'),
-        backgroundColor: context.tone(Colors.green),
-      ));
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            'Plan wird jetzt mit dem Server synchronisiert. '
+            'Die lokale Kopie bleibt im lokalen Modus erhalten.',
+          ),
+          backgroundColor: context.tone(Colors.green),
+        ),
+      );
     }
   }
 
@@ -196,8 +207,10 @@ class _MainScreenState extends State<MainScreen> {
     if (content == null) return;
     final err = await p.importJson(content);
     if (!mounted) return;
-    _toast(err ?? 'Plan erfolgreich importiert',
-        color: err == null ? context.tone(Colors.green) : context.cs.error);
+    _toast(
+      err ?? 'Plan erfolgreich importiert',
+      color: err == null ? context.tone(Colors.green) : context.cs.error,
+    );
   }
 
   Future<String?> _readImportFile() async {
@@ -210,8 +223,10 @@ class _MainScreenState extends State<MainScreen> {
       return utf8.decode(await files.first.readAsBytes());
     } catch (e) {
       if (mounted) {
-        _toast('Datei konnte nicht gelesen werden: $e',
-            color: context.cs.error);
+        _toast(
+          'Datei konnte nicht gelesen werden: $e',
+          color: context.cs.error,
+        );
       }
       return null;
     }
@@ -233,16 +248,19 @@ class _MainScreenState extends State<MainScreen> {
           ),
           ElevatedButton(
             style: ElevatedButton.styleFrom(
-                backgroundColor: context.cs.error,
-                foregroundColor: context.cs.onError),
+              backgroundColor: context.cs.error,
+              foregroundColor: context.cs.onError,
+            ),
             onPressed: () async {
               Navigator.pop(context);
               final err = await p.deleteAccount();
               if (err != null && mounted) {
-                ScaffoldMessenger.of(context).showSnackBar(SnackBar(
-                  content: Text('Fehler: $err'),
-                  backgroundColor: context.cs.error,
-                ));
+                ScaffoldMessenger.of(context).showSnackBar(
+                  SnackBar(
+                    content: Text('Fehler: $err'),
+                    backgroundColor: context.cs.error,
+                  ),
+                );
               }
             },
             child: const Text('Löschen'),
@@ -263,8 +281,10 @@ class _MainScreenState extends State<MainScreen> {
     );
   }
 
-  Future<void> _openSetup(StudyPlanProvider p,
-      {bool barrierDismissible = true}) async {
+  Future<void> _openSetup(
+    StudyPlanProvider p, {
+    bool barrierDismissible = true,
+  }) async {
     if (_setupDialogOpen) return;
 
     _setupDialogOpen = true;
@@ -373,54 +393,58 @@ class _MainScreenState extends State<MainScreen> {
     return LectureDragScope(
       controller: _drag,
       child: LectureDragListener(
-      controller: _drag,
-      child: Scaffold(
-      body: SafeArea(
-        child: Column(
-          children: [
-            _buildHeader(p),
-            if (!_bannerDismissed) _buildBanner(),
-            Expanded(
-              child: KeyedSubtree(
-                key: _listViewport,
-                child: RefreshIndicator(
-                onRefresh: p.refreshPlanFromServer,
-                child: ListView(
-                  controller: _listScroll,
-                  padding: const EdgeInsets.all(12),
-                  children: [
-                    _buildStats(plan),
-                    const SizedBox(height: 12),
-                    ParkingLotSection(
-                        lectures: plan.parkingLot,
-                        semesters: plan.semesters,
-                        provider: p),
-                    const SizedBox(height: 8),
-                    ...plan.semesters.map(
-                        (sem) => SemesterSection(semester: sem, provider: p)),
-                    const SizedBox(height: 80),
-                  ],
+        controller: _drag,
+        child: Scaffold(
+          body: SafeArea(
+            child: Column(
+              children: [
+                _buildHeader(p),
+                if (!_bannerDismissed) _buildBanner(),
+                Expanded(
+                  child: KeyedSubtree(
+                    key: _listViewport,
+                    child: RefreshIndicator(
+                      onRefresh: p.refreshPlanFromServer,
+                      child: ListView(
+                        controller: _listScroll,
+                        padding: const EdgeInsets.all(12),
+                        children: [
+                          _buildStats(plan),
+                          const SizedBox(height: 12),
+                          ParkingLotSection(
+                            lectures: plan.parkingLot,
+                            semesters: plan.semesters,
+                            provider: p,
+                          ),
+                          const SizedBox(height: 8),
+                          ...plan.semesters.map(
+                            (sem) =>
+                                SemesterSection(semester: sem, provider: p),
+                          ),
+                          const SizedBox(height: 80),
+                        ],
+                      ),
+                    ),
+                  ),
                 ),
-              ),
-              ),
+              ],
             ),
-          ],
+          ),
+          floatingActionButton: FloatingActionButton.extended(
+            icon: const Icon(Icons.add),
+            label: const Text('Veranstaltung'),
+            onPressed: () => _addLecture(p),
+          ),
         ),
-      ),
-      floatingActionButton: FloatingActionButton.extended(
-        icon: const Icon(Icons.add),
-        label: const Text('Veranstaltung'),
-        onPressed: () => _addLecture(p),
-      ),
-    ),
       ),
     );
   }
 
   Widget _buildHeader(StudyPlanProvider p) => Container(
-        color: context.cs.surface,
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        child: LayoutBuilder(builder: (context, constraints) {
+    color: context.cs.surface,
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+    child: LayoutBuilder(
+      builder: (context, constraints) {
         // On a phone the row of icons would leave no room for the plan name,
         // so the less frequent actions move into a menu.
         final narrow = constraints.maxWidth < _narrowWidth;
@@ -434,13 +458,17 @@ class _MainScreenState extends State<MainScreen> {
                       controller: _nameCtrl,
                       autofocus: true,
                       style: TextStyle(
-                          fontSize: 17,
-                          fontWeight: FontWeight.bold,
-                          color: context.cs.onSurface),
+                        fontSize: 17,
+                        fontWeight: FontWeight.bold,
+                        color: context.cs.onSurface,
+                      ),
                       decoration: const InputDecoration(
-                          isDense: true,
-                          contentPadding: EdgeInsets.symmetric(
-                              horizontal: 6, vertical: 4)),
+                        isDense: true,
+                        contentPadding: EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 4,
+                        ),
+                      ),
                       onSubmitted: (v) {
                         if (v.trim().isNotEmpty) p.updatePlanName(v.trim());
                         setState(() => _editingName = false);
@@ -457,15 +485,19 @@ class _MainScreenState extends State<MainScreen> {
                             child: Text(
                               p.plan.planName,
                               style: TextStyle(
-                                  fontSize: 17,
-                                  fontWeight: FontWeight.bold,
-                                  color: context.cs.onSurface),
+                                fontSize: 17,
+                                fontWeight: FontWeight.bold,
+                                color: context.cs.onSurface,
+                              ),
                               overflow: TextOverflow.ellipsis,
                             ),
                           ),
                           const SizedBox(width: 4),
-                          Icon(Icons.edit,
-                              size: 14, color: context.cs.onSurfaceVariant),
+                          Icon(
+                            Icons.edit,
+                            size: 14,
+                            color: context.cs.onSurfaceVariant,
+                          ),
                         ],
                       ),
                     ),
@@ -473,41 +505,49 @@ class _MainScreenState extends State<MainScreen> {
             ..._headerActions(p, narrow),
           ],
         );
-        }),
-      );
+      },
+    ),
+  );
 
   /// Below this width the header and the stat cards use their compact form.
   static const _narrowWidth = 600.0;
 
   List<Widget> _headerActions(StudyPlanProvider p, bool narrow) {
     final muted = context.cs.onSurfaceVariant;
-    Widget action(IconData icon, String tooltip, VoidCallback onPressed,
-            {Color? color}) =>
-        IconButton(
-            icon: Icon(icon, color: color ?? muted, size: 20),
-            tooltip: tooltip,
-            onPressed: onPressed);
+    Widget action(
+      IconData icon,
+      String tooltip,
+      VoidCallback onPressed, {
+      Color? color,
+    }) => IconButton(
+      icon: Icon(icon, color: color ?? muted, size: 20),
+      tooltip: tooltip,
+      onPressed: onPressed,
+    );
 
     final unsynced = p.hasUnsyncedChanges
         ? action(
             Icons.cloud_off,
             'Änderungen noch nicht auf dem Server. Tippen zum erneuten Senden.',
             p.refreshPlanFromServer,
-            color: context.tone(Colors.amber))
+            color: context.tone(Colors.amber),
+          )
         : null;
     final settingsTooltip = p.plan.isEffectivelyConfigured
         ? 'Planeinstellungen'
         : 'Plan einrichten';
-    void openSettings() => p.plan.isEffectivelyConfigured
-        ? _openSettings(p)
-        : _openSetup(p);
+    void openSettings() =>
+        p.plan.isEffectivelyConfigured ? _openSettings(p) : _openSetup(p);
     final localBadge = p.localMode
         ? Tooltip(
             message: 'Lokaler Modus – keine Serververbindung',
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: Icon(Icons.phone_android,
-                  color: context.tone(Colors.amber), size: 18),
+              child: Icon(
+                Icons.phone_android,
+                color: context.tone(Colors.amber),
+                size: 18,
+              ),
             ),
           )
         : null;
@@ -517,42 +557,60 @@ class _MainScreenState extends State<MainScreen> {
         if (p.localMode)
           action(Icons.folder_copy_outlined, 'Pläne', _openPlanList),
         if (p.localMode)
-          action(Icons.cloud_upload, 'Mit Server synchronisieren',
-              _shareLocalPlan),
+          action(
+            Icons.cloud_upload,
+            'Mit Server synchronisieren',
+            _shareLocalPlan,
+          ),
         ?unsynced,
         action(Icons.download, 'Importieren', () => _import(p)),
         action(Icons.upload, 'Exportieren', () => _export(p)),
         if (BackupService.isSupported)
-          action(Icons.backup_outlined, 'Automatisches Backup',
-              _openBackupSettings),
-        action(Icons.add_circle_outline, 'Semester hinzufügen',
-            () => p.addSemester()),
+          action(
+            Icons.backup_outlined,
+            'Automatisches Backup',
+            _openBackupSettings,
+          ),
+        action(
+          Icons.add_circle_outline,
+          'Semester hinzufügen',
+          () => p.addSemester(),
+        ),
         action(Icons.settings, settingsTooltip, openSettings),
         ?localBadge,
         if (!p.localMode)
-          action(Icons.person_remove, 'Konto löschen', () => _deleteAccount(p),
-              color: context.tone(Colors.red)),
-        if (!p.localMode)
-          action(Icons.logout, 'Abmelden', () => p.logout()),
+          action(
+            Icons.person_remove,
+            'Konto löschen',
+            () => _deleteAccount(p),
+            color: context.tone(Colors.red),
+          ),
+        if (!p.localMode) action(Icons.logout, 'Abmelden', () => p.logout()),
       ];
     }
 
     PopupMenuItem<VoidCallback> item(
-            IconData icon, String label, VoidCallback onTap,
-            {Color? color}) =>
-        PopupMenuItem(
-          value: onTap,
-          child: Row(children: [
-            Icon(icon, size: 20, color: color ?? muted),
-            const SizedBox(width: 12),
-            Flexible(
-              child: Text(label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: color == null ? null : TextStyle(color: color)),
+      IconData icon,
+      String label,
+      VoidCallback onTap, {
+      Color? color,
+    }) => PopupMenuItem(
+      value: onTap,
+      child: Row(
+        children: [
+          Icon(icon, size: 20, color: color ?? muted),
+          const SizedBox(width: 12),
+          Flexible(
+            child: Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: color == null ? null : TextStyle(color: color),
             ),
-          ]),
-        );
+          ),
+        ],
+      ),
+    );
     return [
       ?unsynced,
       ?localBadge,
@@ -565,20 +623,33 @@ class _MainScreenState extends State<MainScreen> {
         itemBuilder: (_) => [
           if (p.localMode)
             item(Icons.folder_copy_outlined, 'Pläne', _openPlanList),
-          item(Icons.add_circle_outline, 'Semester hinzufügen',
-              () => p.addSemester()),
+          item(
+            Icons.add_circle_outline,
+            'Semester hinzufügen',
+            () => p.addSemester(),
+          ),
           item(Icons.download, 'Importieren', () => _import(p)),
           item(Icons.upload, 'Exportieren', () => _export(p)),
           if (BackupService.isSupported)
-            item(Icons.backup_outlined, 'Automatisches Backup',
-                _openBackupSettings),
+            item(
+              Icons.backup_outlined,
+              'Automatisches Backup',
+              _openBackupSettings,
+            ),
           if (p.localMode)
-            item(Icons.cloud_upload, 'Mit Server synchronisieren',
-                _shareLocalPlan),
+            item(
+              Icons.cloud_upload,
+              'Mit Server synchronisieren',
+              _shareLocalPlan,
+            ),
           if (!p.localMode) ...[
             const PopupMenuDivider(),
-            item(Icons.person_remove, 'Konto löschen', () => _deleteAccount(p),
-                color: context.tone(Colors.red)),
+            item(
+              Icons.person_remove,
+              'Konto löschen',
+              () => _deleteAccount(p),
+              color: context.tone(Colors.red),
+            ),
             item(Icons.logout, 'Abmelden', () => p.logout()),
           ],
         ],
@@ -587,34 +658,33 @@ class _MainScreenState extends State<MainScreen> {
   }
 
   Widget _buildBanner() => Container(
-        margin: const EdgeInsets.fromLTRB(12, 8, 12, 0),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-        decoration: BoxDecoration(
-          color: context.tone(Colors.blue).withAlpha(30),
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: context.tone(Colors.blue).withAlpha(120)),
+    margin: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+    decoration: BoxDecoration(
+      color: context.tone(Colors.blue).withAlpha(30),
+      borderRadius: BorderRadius.circular(8),
+      border: Border.all(color: context.tone(Colors.blue).withAlpha(120)),
+    ),
+    child: Row(
+      children: [
+        Icon(Icons.info_outline, color: context.tone(Colors.blue), size: 16),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            'WS/SS bei Veranstaltungen ist ein Hinweis zum Turnus. '
+            'Klausuren können weiterhin in jedem Semester geplant werden.',
+            style: TextStyle(color: context.tone(Colors.blue), fontSize: 12),
+          ),
         ),
-        child: Row(
-          children: [
-            Icon(Icons.info_outline, color: context.tone(Colors.blue), size: 16),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                'WS/SS bei Veranstaltungen ist ein Hinweis zum Turnus. '
-                'Klausuren können weiterhin in jedem Semester geplant werden.',
-                style: TextStyle(color: context.tone(Colors.blue), fontSize: 12),
-              ),
-            ),
-            IconButton(
-              icon: Icon(Icons.close, size: 14, color: context.tone(Colors.blue)),
-              padding: EdgeInsets.zero,
-              constraints: const BoxConstraints(),
-              onPressed: () =>
-                  setState(() => _bannerDismissed = true),
-            ),
-          ],
+        IconButton(
+          icon: Icon(Icons.close, size: 14, color: context.tone(Colors.blue)),
+          padding: EdgeInsets.zero,
+          constraints: const BoxConstraints(),
+          onPressed: () => setState(() => _bannerDismissed = true),
         ),
-      );
+      ],
+    ),
+  );
 
   Widget _buildStats(StudyPlan plan) {
     final total = plan.totalEcts;
@@ -624,62 +694,69 @@ class _MainScreenState extends State<MainScreen> {
     final delta = plan.targetDelta;
     if (total == 0) return const SizedBox.shrink();
     // Same height for all cards, even when one has a progress bar.
-    return LayoutBuilder(builder: (context, constraints) {
-    // Three cards side by side on a phone leave no room for the icon, and
-    // captions need a second line.
-    final compact = constraints.maxWidth < _narrowWidth;
-    return IntrinsicHeight(
-        child: Row(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        _statCard(
-          compact: compact,
-          key: const Key('stat-planned'),
-          // On a phone the unit would shrink the numbers; the caption
-          // below says ECTS anyway.
-          value: target == null
-              ? '${formatEcts(total)} ECTS'
-              : compact
-                  ? '${formatEcts(total)} / $target'
-                  : '${formatEcts(total)} / $target ECTS',
-          label: 'Geplant',
-          icon: Icons.event_note_rounded,
-          color: Colors.blue,
-          caption: delta == null
-              ? '${plan.semesters.length} Semester'
-              : targetDeltaLabel(delta),
-          // More planned than the degree needs: worth a second look.
-          captionColor: delta != null && delta > 0
-              ? context.tone(Colors.orange)
-              : null,
-          progress: target == null ? null : (total / target).clamp(0.0, 1.0),
-        ),
-        const SizedBox(width: 12),
-        _statCard(
-          compact: compact,
-          key: const Key('stat-passed'),
-          value: '${formatEcts(passed)} ECTS',
-          label: 'Bestanden',
-          icon: Icons.verified_rounded,
-          color: Colors.green,
-          caption: target == null
-              ? '${(passed * 100 / total).round()} % geschafft'
-              : '${(passed * 100 / target).round()} % vom Studium',
-        ),
-        if (avg != null) ...[
-          const SizedBox(width: 12),
-          _statCard(
-            compact: compact,
-            value: 'Ø ${formatAverageGrade(avg)}',
-            label: 'Notenschnitt',
-            icon: Icons.grade_rounded,
-            color: Colors.purple,
-            caption: plan.weightAverageGradeByEcts ? 'nach ECTS gewichtet' : null,
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        // Three cards side by side on a phone leave no room for the icon, and
+        // captions need a second line.
+        final compact = constraints.maxWidth < _narrowWidth;
+        return IntrinsicHeight(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              _statCard(
+                compact: compact,
+                key: const Key('stat-planned'),
+                // On a phone the unit would shrink the numbers; the caption
+                // below says ECTS anyway.
+                value: target == null
+                    ? '${formatEcts(total)} ECTS'
+                    : compact
+                    ? '${formatEcts(total)} / $target'
+                    : '${formatEcts(total)} / $target ECTS',
+                label: 'Geplant',
+                icon: Icons.event_note_rounded,
+                color: Colors.blue,
+                caption: delta == null
+                    ? '${plan.semesters.length} Semester'
+                    : targetDeltaLabel(delta),
+                // More planned than the degree needs: worth a second look.
+                captionColor: delta != null && delta > 0
+                    ? context.tone(Colors.orange)
+                    : null,
+                progress: target == null
+                    ? null
+                    : (total / target).clamp(0.0, 1.0),
+              ),
+              const SizedBox(width: 12),
+              _statCard(
+                compact: compact,
+                key: const Key('stat-passed'),
+                value: '${formatEcts(passed)} ECTS',
+                label: 'Bestanden',
+                icon: Icons.verified_rounded,
+                color: Colors.green,
+                caption: target == null
+                    ? '${(passed * 100 / total).round()} % geschafft'
+                    : '${(passed * 100 / target).round()} % vom Studium',
+              ),
+              if (avg != null) ...[
+                const SizedBox(width: 12),
+                _statCard(
+                  compact: compact,
+                  value: 'Ø ${formatAverageGrade(avg)}',
+                  label: 'Notenschnitt',
+                  icon: Icons.grade_rounded,
+                  color: Colors.purple,
+                  caption: plan.weightAverageGradeByEcts
+                      ? 'nach ECTS gewichtet'
+                      : null,
+                ),
+              ],
+            ],
           ),
-        ],
-      ],
-    ));
-    });
+        );
+      },
+    );
   }
 
   /// A stat card like Focus Flow's: tinted icon, label, big value, caption.
@@ -706,48 +783,59 @@ class _MainScreenState extends State<MainScreen> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Row(children: [
-                if (!compact) ...[
-                Container(
-                  padding: const EdgeInsets.all(6),
-                  decoration: BoxDecoration(
-                    color: accent.withValues(alpha: 0.15),
-                    borderRadius: BorderRadius.circular(10),
-                  ),
-                  child: Icon(icon, size: 16, color: accent),
-                ),
-                const SizedBox(width: 8),
-                ],
-                Expanded(
-                  child: FittedBox(
-                    fit: BoxFit.scaleDown,
-                    alignment: Alignment.centerLeft,
-                    child: Text(label,
+              Row(
+                children: [
+                  if (!compact) ...[
+                    Container(
+                      padding: const EdgeInsets.all(6),
+                      decoration: BoxDecoration(
+                        color: accent.withValues(alpha: 0.15),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Icon(icon, size: 16, color: accent),
+                    ),
+                    const SizedBox(width: 8),
+                  ],
+                  Expanded(
+                    child: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      alignment: Alignment.centerLeft,
+                      child: Text(
+                        label,
                         maxLines: 1,
                         softWrap: false,
-                        style: theme.textTheme.labelMedium
-                            ?.copyWith(color: muted)),
+                        style: theme.textTheme.labelMedium?.copyWith(
+                          color: muted,
+                        ),
+                      ),
+                    ),
                   ),
-                ),
-              ]),
+                ],
+              ),
               const SizedBox(height: 10),
               FittedBox(
                 fit: BoxFit.scaleDown,
                 alignment: Alignment.centerLeft,
                 // One line: FittedBox shrinks it instead of letting it wrap,
                 // which would also blow up the intrinsic height of the row.
-                child: Text(value,
-                    maxLines: 1,
-                    softWrap: false,
-                    style: theme.textTheme.titleLarge
-                        ?.copyWith(fontWeight: FontWeight.w600)),
+                child: Text(
+                  value,
+                  maxLines: 1,
+                  softWrap: false,
+                  style: theme.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
               ),
               if (caption != null)
-                Text(caption,
-                    maxLines: compact ? 2 : 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.bodySmall
-                        ?.copyWith(color: captionColor ?? muted)),
+                Text(
+                  caption,
+                  maxLines: compact ? 2 : 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: captionColor ?? muted,
+                  ),
+                ),
               if (progress != null) ...[
                 const SizedBox(height: 8),
                 ClipRRect(

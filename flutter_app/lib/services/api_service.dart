@@ -18,8 +18,8 @@ class ApiService {
   /// Fehlermeldung zu einem Passwort für ein neues Server-Konto oder `null`.
   static String? checkNewPassword(String? password) =>
       password == null || password.length < minPasswordLength
-          ? 'Passwort erforderlich (mindestens $minPasswordLength Zeichen)'
-          : null;
+      ? 'Passwort erforderlich (mindestens $minPasswordLength Zeichen)'
+      : null;
 
   final String baseUrl;
 
@@ -37,8 +37,7 @@ class ApiService {
           .get(Uri.parse('$baseUrl/api/users'), headers: _headers())
           .timeout(const Duration(seconds: 10));
       if (res.statusCode == 200) {
-        return ApiResult(
-            data: (jsonDecode(res.body) as List).cast<String>());
+        return ApiResult(data: (jsonDecode(res.body) as List).cast<String>());
       }
       return ApiResult(error: 'HTTP ${res.statusCode}');
     } catch (e) {
@@ -47,17 +46,21 @@ class ApiService {
   }
 
   Future<ApiResult<Map<String, dynamic>>> login(
-      String username, String? password) async {
+    String username,
+    String? password,
+  ) async {
     try {
       final body = <String, dynamic>{'username': username};
       if (password != null && password.isNotEmpty) body['password'] = password;
       final res = await http
-          .post(Uri.parse('$baseUrl/api/login'),
-              headers: _headers(), body: jsonEncode(body))
+          .post(
+            Uri.parse('$baseUrl/api/login'),
+            headers: _headers(),
+            body: jsonEncode(body),
+          )
           .timeout(const Duration(seconds: 10));
       if (res.statusCode == 200) {
-        return ApiResult(
-            data: jsonDecode(res.body) as Map<String, dynamic>);
+        return ApiResult(data: jsonDecode(res.body) as Map<String, dynamic>);
       }
       if (res.statusCode == 401) {
         try {
@@ -84,17 +87,21 @@ class ApiService {
   }
 
   Future<ApiResult<Map<String, dynamic>>> createUser(
-      String username, String? password) async {
+    String username,
+    String? password,
+  ) async {
     try {
       final body = <String, dynamic>{'username': username};
       if (password != null && password.isNotEmpty) body['password'] = password;
       final res = await http
-          .post(Uri.parse('$baseUrl/api/users'),
-              headers: _headers(), body: jsonEncode(body))
+          .post(
+            Uri.parse('$baseUrl/api/users'),
+            headers: _headers(),
+            body: jsonEncode(body),
+          )
           .timeout(const Duration(seconds: 10));
       if (res.statusCode == 200 || res.statusCode == 201) {
-        return ApiResult(
-            data: jsonDecode(res.body) as Map<String, dynamic>);
+        return ApiResult(data: jsonDecode(res.body) as Map<String, dynamic>);
       }
       try {
         final j = jsonDecode(res.body) as Map<String, dynamic>;
@@ -108,15 +115,18 @@ class ApiService {
   }
 
   Future<ApiResult<Map<String, dynamic>>> getPlan(
-      String username, String token) async {
+    String username,
+    String token,
+  ) async {
     try {
       final res = await http
-          .get(Uri.parse('$baseUrl/api/plan/${Uri.encodeComponent(username)}'),
-              headers: _headers(token: token))
+          .get(
+            Uri.parse('$baseUrl/api/plan/${Uri.encodeComponent(username)}'),
+            headers: _headers(token: token),
+          )
           .timeout(const Duration(seconds: 10));
       if (res.statusCode == 200) {
-        return ApiResult(
-            data: jsonDecode(res.body) as Map<String, dynamic>);
+        return ApiResult(data: jsonDecode(res.body) as Map<String, dynamic>);
       }
       return ApiResult(error: 'HTTP ${res.statusCode}');
     } catch (e) {
@@ -125,14 +135,17 @@ class ApiService {
   }
 
   Future<ApiResult<void>> savePlan(
-      String username, String token, Map<String, dynamic> plan) async {
+    String username,
+    String token,
+    Map<String, dynamic> plan,
+  ) async {
     try {
       final res = await http
           .post(
-              Uri.parse(
-                  '$baseUrl/api/plan/${Uri.encodeComponent(username)}'),
-              headers: _headers(token: token),
-              body: jsonEncode(plan))
+            Uri.parse('$baseUrl/api/plan/${Uri.encodeComponent(username)}'),
+            headers: _headers(token: token),
+            body: jsonEncode(plan),
+          )
           .timeout(const Duration(seconds: 10));
       if (res.statusCode == 200 || res.statusCode == 201) {
         return const ApiResult(data: null);
@@ -143,14 +156,13 @@ class ApiService {
     }
   }
 
-  Future<ApiResult<void>> deleteUser(
-      String username, [String? token]) async {
+  Future<ApiResult<void>> deleteUser(String username, [String? token]) async {
     try {
       final res = await http
           .delete(
-              Uri.parse(
-                  '$baseUrl/api/users/${Uri.encodeComponent(username)}'),
-              headers: _headers(token: token))
+            Uri.parse('$baseUrl/api/users/${Uri.encodeComponent(username)}'),
+            headers: _headers(token: token),
+          )
           .timeout(const Duration(seconds: 10));
       if (res.statusCode == 200) {
         return const ApiResult(data: null);

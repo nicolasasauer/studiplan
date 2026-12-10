@@ -91,9 +91,7 @@ abstract final class AppTheme {
 /// dark surfaces, a deeper one on light surfaces.
 abstract final class Tones {
   static Color of(BuildContext context, MaterialColor color) =>
-      Theme.of(context).brightness == Brightness.dark
-          ? color
-          : color.shade800;
+      Theme.of(context).brightness == Brightness.dark ? color : color.shade800;
 }
 
 /// Short access to the theme colours from any widget.

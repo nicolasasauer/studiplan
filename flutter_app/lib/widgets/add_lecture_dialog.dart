@@ -54,8 +54,9 @@ class _AddLectureDialogState extends State<AddLectureDialog> {
     super.initState();
     final l = widget.existing;
     _nameCtrl = TextEditingController(text: l?.name ?? '');
-    _ectsCtrl =
-        TextEditingController(text: l != null ? formatEcts(l.ects) : '');
+    _ectsCtrl = TextEditingController(
+      text: l != null ? formatEcts(l.ects) : '',
+    );
     _examDateValue = l?.examDate?.trim();
     _dateCtrl = TextEditingController(
       text: ExamDateUtils.formatStoredDateForDisplay(_examDateValue),
@@ -66,7 +67,8 @@ class _AddLectureDialogState extends State<AddLectureDialog> {
     _oral = l?.oralExam ?? false;
     _grade = l?.grade;
     _gradeCtrl = TextEditingController(
-        text: _grade == null ? '' : widget.gradeScale.format(_grade!));
+      text: _grade == null ? '' : widget.gradeScale.format(_grade!),
+    );
     _color = l?.color ?? kColors[0];
     _semId = l?.semesterId ?? widget.initialSemesterId;
   }
@@ -85,7 +87,8 @@ class _AddLectureDialogState extends State<AddLectureDialog> {
     final now = DateTime.now();
     final firstDate = DateTime(2000, 1, 1);
     final lastDate = DateTime(2100, 12, 31);
-    var initialDate = ExamDateUtils.parseStoredDate(_examDateValue) ??
+    var initialDate =
+        ExamDateUtils.parseStoredDate(_examDateValue) ??
         DateTime(now.year, now.month, now.day);
 
     if (initialDate.isBefore(firstDate)) initialDate = firstDate;
@@ -145,34 +148,40 @@ class _AddLectureDialogState extends State<AddLectureDialog> {
   Widget build(BuildContext context) {
     return Dialog(
       backgroundColor: context.cs.surfaceContainerLow,
-      shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16)),
-      insetPadding:
-          const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
       child: Scaffold(
         backgroundColor: Colors.transparent,
         appBar: AppBar(
           backgroundColor: Colors.transparent,
           elevation: 0,
-          title: Text(widget.existing != null
-              ? 'Veranstaltung bearbeiten'
-              : 'Neue Veranstaltung'),
+          title: Text(
+            widget.existing != null
+                ? 'Veranstaltung bearbeiten'
+                : 'Neue Veranstaltung',
+          ),
           leading: IconButton(
-              icon: const Icon(Icons.close),
-              onPressed: () => Navigator.pop(context)),
+            icon: const Icon(Icons.close),
+            onPressed: () => Navigator.pop(context),
+          ),
           actions: [
             if (_saving)
               const Padding(
-                  padding: EdgeInsets.all(12),
-                  child: SizedBox(
-                      width: 20,
-                      height: 20,
-                      child: CircularProgressIndicator(strokeWidth: 2)))
+                padding: EdgeInsets.all(12),
+                child: SizedBox(
+                  width: 20,
+                  height: 20,
+                  child: CircularProgressIndicator(strokeWidth: 2),
+                ),
+              )
             else
               TextButton(
-                  onPressed: _save,
-                  child: Text('Speichern',
-                      style: TextStyle(color: context.tone(Colors.blue)))),
+                onPressed: _save,
+                child: Text(
+                  'Speichern',
+                  style: TextStyle(color: context.tone(Colors.blue)),
+                ),
+              ),
           ],
         ),
         body: Form(
@@ -183,20 +192,23 @@ class _AddLectureDialogState extends State<AddLectureDialog> {
               TextFormField(
                 controller: _nameCtrl,
                 decoration: const InputDecoration(
-                    labelText: 'Name *', prefixIcon: Icon(Icons.book)),
-                validator: (v) => v == null || v.trim().isEmpty
-                    ? 'Pflichtfeld'
-                    : null,
+                  labelText: 'Name *',
+                  prefixIcon: Icon(Icons.book),
+                ),
+                validator: (v) =>
+                    v == null || v.trim().isEmpty ? 'Pflichtfeld' : null,
                 textInputAction: TextInputAction.next,
               ),
               const SizedBox(height: 12),
               TextFormField(
                 controller: _ectsCtrl,
                 decoration: const InputDecoration(
-                    labelText: 'ECTS *',
-                    prefixIcon: Icon(Icons.star_border)),
-                keyboardType:
-                    const TextInputType.numberWithOptions(decimal: true),
+                  labelText: 'ECTS *',
+                  prefixIcon: Icon(Icons.star_border),
+                ),
+                keyboardType: const TextInputType.numberWithOptions(
+                  decimal: true,
+                ),
                 validator: (v) {
                   try {
                     parseLectureEcts(v ?? '');
@@ -208,9 +220,13 @@ class _AddLectureDialogState extends State<AddLectureDialog> {
                 textInputAction: TextInputAction.next,
               ),
               const SizedBox(height: 12),
-              Text('Turnus',
-                  style:
-                      TextStyle(color: context.cs.onSurfaceVariant, fontSize: 13)),
+              Text(
+                'Turnus',
+                style: TextStyle(
+                  color: context.cs.onSurfaceVariant,
+                  fontSize: 13,
+                ),
+              ),
               const SizedBox(height: 6),
               _seasonSelector(),
               const SizedBox(height: 12),
@@ -235,7 +251,8 @@ class _AddLectureDialogState extends State<AddLectureDialog> {
                 enableInteractiveSelection: false,
                 onTap: _pickExamDate,
                 validator: (v) {
-                  if ((v == null || v.trim().isEmpty) == (_examDateValue == null)) {
+                  if ((v == null || v.trim().isEmpty) ==
+                      (_examDateValue == null)) {
                     return null;
                   }
                   return 'Bitte Datum auswählen';
@@ -245,7 +262,8 @@ class _AddLectureDialogState extends State<AddLectureDialog> {
               const SizedBox(height: 12),
               SwitchListTile(
                 title: Text(
-                    _oral ? 'Münd. Prüfung bestanden' : 'Klausur bestanden'),
+                  _oral ? 'Münd. Prüfung bestanden' : 'Klausur bestanden',
+                ),
                 value: _passed,
                 onChanged: (v) => setState(() {
                   _passed = v;
@@ -257,9 +275,13 @@ class _AddLectureDialogState extends State<AddLectureDialog> {
                 contentPadding: EdgeInsets.zero,
               ),
               if (_passed) ...[
-                Text('Note (${widget.gradeScale.label})',
-                    style: TextStyle(
-                        color: context.cs.onSurfaceVariant, fontSize: 13)),
+                Text(
+                  'Note (${widget.gradeScale.label})',
+                  style: TextStyle(
+                    color: context.cs.onSurfaceVariant,
+                    fontSize: 13,
+                  ),
+                ),
                 const SizedBox(height: 6),
                 _gradeInput(),
                 const SizedBox(height: 8),
@@ -274,16 +296,21 @@ class _AddLectureDialogState extends State<AddLectureDialog> {
               TextFormField(
                 controller: _descCtrl,
                 decoration: const InputDecoration(
-                    labelText: 'Beschreibung',
-                    prefixIcon: Icon(Icons.notes),
-                    alignLabelWithHint: true),
+                  labelText: 'Beschreibung',
+                  prefixIcon: Icon(Icons.notes),
+                  alignLabelWithHint: true,
+                ),
                 maxLines: 3,
                 textInputAction: TextInputAction.newline,
               ),
               const SizedBox(height: 16),
-              Text('Farbe',
-                  style:
-                      TextStyle(color: context.cs.onSurfaceVariant, fontSize: 13)),
+              Text(
+                'Farbe',
+                style: TextStyle(
+                  color: context.cs.onSurfaceVariant,
+                  fontSize: 13,
+                ),
+              ),
               const SizedBox(height: 8),
               _colorPicker(),
             ],
@@ -314,17 +341,17 @@ class _AddLectureDialogState extends State<AddLectureDialog> {
                     : context.cs.surfaceContainerHighest,
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(
-                    color: sel
-                        ? o.$3
-                        : context.cs.outlineVariant),
+                  color: sel ? o.$3 : context.cs.outlineVariant,
+                ),
               ),
               child: Center(
-                child: Text(o.$2,
-                    style: TextStyle(
-                        color: sel ? o.$3 : context.cs.onSurfaceVariant,
-                        fontWeight: sel
-                            ? FontWeight.bold
-                            : FontWeight.normal)),
+                child: Text(
+                  o.$2,
+                  style: TextStyle(
+                    color: sel ? o.$3 : context.cs.onSurfaceVariant,
+                    fontWeight: sel ? FontWeight.bold : FontWeight.normal,
+                  ),
+                ),
               ),
             ),
           ),
@@ -334,25 +361,28 @@ class _AddLectureDialogState extends State<AddLectureDialog> {
   }
 
   Widget _semesterDropdown() => DropdownButtonFormField<String?>(
-        initialValue: _semId,
-        // Lets a long entry shorten instead of overflowing on a phone with
-        // a large system font.
-        isExpanded: true,
-        dropdownColor: context.cs.surfaceContainerHighest,
-        decoration: const InputDecoration(
-            labelText: 'Semester',
-            prefixIcon: Icon(Icons.calendar_today)),
-        items: [
-          const DropdownMenuItem<String?>(
-              value: null, child: Text('Parkplatz')),
-          ...widget.semesters.map((sem) => DropdownMenuItem<String?>(
-                value: sem.id,
-                child: Text(
-                    '${sem.number}. Semester (${sem.season == 'winter' ? 'WS' : 'SS'})'),
-              )),
-        ],
-        onChanged: (v) => setState(() => _semId = v),
-      );
+    initialValue: _semId,
+    // Lets a long entry shorten instead of overflowing on a phone with
+    // a large system font.
+    isExpanded: true,
+    dropdownColor: context.cs.surfaceContainerHighest,
+    decoration: const InputDecoration(
+      labelText: 'Semester',
+      prefixIcon: Icon(Icons.calendar_today),
+    ),
+    items: [
+      const DropdownMenuItem<String?>(value: null, child: Text('Parkplatz')),
+      ...widget.semesters.map(
+        (sem) => DropdownMenuItem<String?>(
+          value: sem.id,
+          child: Text(
+            '${sem.number}. Semester (${sem.season == 'winter' ? 'WS' : 'SS'})',
+          ),
+        ),
+      ),
+    ],
+    onChanged: (v) => setState(() => _semId = v),
+  );
 
   /// One tap on a grade of the plan's scale, or typing it: no slider that
   /// lands on 2,1 when 2,0 was meant.
@@ -424,31 +454,32 @@ class _AddLectureDialogState extends State<AddLectureDialog> {
   }
 
   Widget _colorPicker() => Wrap(
-        spacing: 8,
-        runSpacing: 8,
-        children: kColors.map((hex) {
-          final sel = _color == hex;
-          final c = hexColor(hex);
-          return GestureDetector(
-            onTap: () => setState(() => _color = hex),
-            child: Container(
-              width: 32,
-              height: 32,
-              decoration: BoxDecoration(
-                color: c,
-                shape: BoxShape.circle,
-                border: Border.all(
-                    color: sel ? context.cs.onSurface : Colors.transparent,
-                    width: 2.5),
-                boxShadow: sel
-                    ? [BoxShadow(color: c.withAlpha(128), blurRadius: 6)]
-                    : null,
-              ),
-              child: sel
-                  ? const Icon(Icons.check, size: 16, color: Colors.white)
-                  : null,
+    spacing: 8,
+    runSpacing: 8,
+    children: kColors.map((hex) {
+      final sel = _color == hex;
+      final c = hexColor(hex);
+      return GestureDetector(
+        onTap: () => setState(() => _color = hex),
+        child: Container(
+          width: 32,
+          height: 32,
+          decoration: BoxDecoration(
+            color: c,
+            shape: BoxShape.circle,
+            border: Border.all(
+              color: sel ? context.cs.onSurface : Colors.transparent,
+              width: 2.5,
             ),
-          );
-        }).toList(),
+            boxShadow: sel
+                ? [BoxShadow(color: c.withAlpha(128), blurRadius: 6)]
+                : null,
+          ),
+          child: sel
+              ? const Icon(Icons.check, size: 16, color: Colors.white)
+              : null,
+        ),
       );
+    }).toList(),
+  );
 }

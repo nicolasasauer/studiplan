@@ -29,9 +29,11 @@ class _BackupSettingsDialogState extends State<BackupSettingsDialog> {
     try {
       final snapshots = await plans.backupSnapshots();
       await backup.runNow(snapshots);
-      setState(() => _message = snapshots.length == 1
-          ? 'Backup gespeichert'
-          : '${snapshots.length} Pläne gesichert');
+      setState(
+        () => _message = snapshots.length == 1
+            ? 'Backup gespeichert'
+            : '${snapshots.length} Pläne gesichert',
+      );
     } on Object catch (e) {
       setState(() => _message = 'Backup fehlgeschlagen: $e');
     }
@@ -78,8 +80,7 @@ class _BackupSettingsDialogState extends State<BackupSettingsDialog> {
                 showSelectedIcon: false,
                 segments: [
                   for (final interval in BackupInterval.values)
-                    ButtonSegment(
-                        value: interval, label: Text(interval.label)),
+                    ButtonSegment(value: interval, label: Text(interval.label)),
                 ],
                 selected: {backup.interval},
                 onSelectionChanged: (s) => backup.setInterval(s.first),
@@ -88,21 +89,29 @@ class _BackupSettingsDialogState extends State<BackupSettingsDialog> {
             if (backup.interval != BackupInterval.off &&
                 backup.location == null) ...[
               const SizedBox(height: 8),
-              Text('Bitte noch einen Ordner wählen.',
-                  style: TextStyle(
-                      color: Theme.of(context).colorScheme.error,
-                      fontSize: 13)),
+              Text(
+                'Bitte noch einen Ordner wählen.',
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.error,
+                  fontSize: 13,
+                ),
+              ),
             ],
             const SizedBox(height: 12),
             Text(
-              last == null ? 'Noch kein Backup' : 'Letztes Backup: ${_when(last)}',
+              last == null
+                  ? 'Noch kein Backup'
+                  : 'Letztes Backup: ${_when(last)}',
               style: TextStyle(color: muted, fontSize: 13),
             ),
             if (backup.lastError != null)
-              Text('Letzter Versuch fehlgeschlagen: ${backup.lastError}',
-                  style: TextStyle(
-                      color: Theme.of(context).colorScheme.error,
-                      fontSize: 13)),
+              Text(
+                'Letzter Versuch fehlgeschlagen: ${backup.lastError}',
+                style: TextStyle(
+                  color: Theme.of(context).colorScheme.error,
+                  fontSize: 13,
+                ),
+              ),
             if (_message != null) ...[
               const SizedBox(height: 8),
               Text(_message!, key: const Key('backup-message')),
@@ -113,8 +122,9 @@ class _BackupSettingsDialogState extends State<BackupSettingsDialog> {
       actions: [
         TextButton(
           key: const Key('backup-now'),
-          onPressed:
-              backup.location == null || backup.isRunning ? null : _backupNow,
+          onPressed: backup.location == null || backup.isRunning
+              ? null
+              : _backupNow,
           child: const Text('Jetzt sichern'),
         ),
         TextButton(

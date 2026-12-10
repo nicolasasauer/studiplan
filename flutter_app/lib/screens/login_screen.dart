@@ -87,9 +87,7 @@ class _LoginScreenState extends State<LoginScreen> {
             child: const Text('Abbrechen'),
           ),
           ElevatedButton(
-            style: ElevatedButton.styleFrom(
-              backgroundColor: context.cs.error,
-            ),
+            style: ElevatedButton.styleFrom(backgroundColor: context.cs.error),
             onPressed: () => Navigator.pop(context, true),
             child: const Text('Löschen'),
           ),
@@ -187,7 +185,9 @@ class _LoginScreenState extends State<LoginScreen> {
                         decoration: BoxDecoration(
                           color: context.tone(Colors.blue).withAlpha(30),
                           borderRadius: BorderRadius.circular(8),
-                          border: Border.all(color: context.tone(Colors.blue).withAlpha(120)),
+                          border: Border.all(
+                            color: context.tone(Colors.blue).withAlpha(120),
+                          ),
                         ),
                         child: Row(
                           children: [
@@ -205,14 +205,15 @@ class _LoginScreenState extends State<LoginScreen> {
                             Expanded(
                               child: Text(
                                 'Wechsel zum anderen Modus läuft …',
-                                style: TextStyle(color: context.tone(Colors.blue)),
+                                style: TextStyle(
+                                  color: context.tone(Colors.blue),
+                                ),
                               ),
                             ),
                           ],
                         ),
                       ),
-                    if (_switchingMode)
-                      const SizedBox(height: 16),
+                    if (_switchingMode) const SizedBox(height: 16),
                     if (provider.baseUrl.isEmpty) _buildNoBanner(),
                     if (provider.baseUrl.isEmpty) const SizedBox(height: 16),
                     if (_needsPassword && _pendingUser != null)
@@ -234,56 +235,56 @@ class _LoginScreenState extends State<LoginScreen> {
   }
 
   Widget _buildHeader(BuildContext context) => Container(
-        color: context.cs.surface,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        child: Row(
-          children: [
-            Icon(Icons.school, color: context.tone(Colors.blue), size: 28),
-            const SizedBox(width: 10),
-            Text(
-              'StudiPlan',
-              style: TextStyle(
-                fontSize: 22,
-                fontWeight: FontWeight.bold,
-                color: context.cs.onSurface,
-              ),
-            ),
-            const Spacer(),
-            IconButton(
-              icon: Icon(Icons.settings, color: context.cs.onSurfaceVariant),
-              tooltip: 'Server-Einstellungen',
-              onPressed: () async {
-                await showDialog(
-                  context: context,
-                  builder: (_) => const ServerSettingsDialog(),
-                );
-                _fetchUsers();
-              },
-            ),
-          ],
+    color: context.cs.surface,
+    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+    child: Row(
+      children: [
+        Icon(Icons.school, color: context.tone(Colors.blue), size: 28),
+        const SizedBox(width: 10),
+        Text(
+          'StudiPlan',
+          style: TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.bold,
+            color: context.cs.onSurface,
+          ),
         ),
-      );
+        const Spacer(),
+        IconButton(
+          icon: Icon(Icons.settings, color: context.cs.onSurfaceVariant),
+          tooltip: 'Server-Einstellungen',
+          onPressed: () async {
+            await showDialog(
+              context: context,
+              builder: (_) => const ServerSettingsDialog(),
+            );
+            _fetchUsers();
+          },
+        ),
+      ],
+    ),
+  );
 
   Widget _buildNoBanner() => Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: context.tone(Colors.orange).withAlpha(30),
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: context.tone(Colors.orange).withAlpha(120)),
+    padding: const EdgeInsets.all(12),
+    decoration: BoxDecoration(
+      color: context.tone(Colors.orange).withAlpha(30),
+      borderRadius: BorderRadius.circular(8),
+      border: Border.all(color: context.tone(Colors.orange).withAlpha(120)),
+    ),
+    child: Row(
+      children: [
+        Icon(Icons.warning_amber, color: context.tone(Colors.orange)),
+        SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            'Kein Server konfiguriert. Bitte Einstellungen öffnen oder lokal verwenden.',
+            style: TextStyle(color: context.tone(Colors.orange)),
+          ),
         ),
-        child: Row(
-          children: [
-            Icon(Icons.warning_amber, color: context.tone(Colors.orange)),
-            SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                'Kein Server konfiguriert. Bitte Einstellungen öffnen oder lokal verwenden.',
-                style: TextStyle(color: context.tone(Colors.orange)),
-              ),
-            ),
-          ],
-        ),
-      );
+      ],
+    ),
+  );
 
   Widget _buildLocalModeButton(StudyPlanProvider provider) =>
       OutlinedButton.icon(
@@ -297,217 +298,213 @@ class _LoginScreenState extends State<LoginScreen> {
       );
 
   Widget _buildUserListCard(StudyPlanProvider provider, bool isBusy) => Card(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Anmelden',
-                style:
-                    TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
-              ),
-              const SizedBox(height: 4),
-              Text(
-                'Wähle einen Benutzer oder erstelle einen neuen.',
-                style: TextStyle(color: context.cs.onSurfaceVariant, fontSize: 13),
-              ),
-              const SizedBox(height: 16),
-              if (isBusy)
-                const Center(child: CircularProgressIndicator())
-              else if (_fetchError != null)
-                _buildFetchError(_fetchError!)
-              else if (_users.isEmpty)
-                Text(
-                  provider.baseUrl.isNotEmpty
-                      ? 'Keine Benutzer vorhanden.'
-                      : 'Kein Server konfiguriert.',
-                  style: TextStyle(color: context.cs.onSurfaceVariant),
-                )
-              else
-                ListView.separated(
-                  shrinkWrap: true,
-                  physics: const NeverScrollableScrollPhysics(),
-                  itemCount: _users.length,
-                  separatorBuilder: (_, __) => const Divider(height: 1),
-                  itemBuilder: (_, i) {
-                    final u = _users[i];
-                    return ListTile(
-                      leading: CircleAvatar(
-                        backgroundColor: Colors.blue.shade700,
-                        child: Text(
-                          u[0].toUpperCase(),
-                          style: const TextStyle(color: Colors.white),
-                        ),
-                      ),
-                      title: Text(u),
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          IconButton(
-                            icon: Icon(
-                              Icons.delete_outline,
-                              color: context.tone(Colors.red),
-                              size: 20,
-                            ),
-                            tooltip: 'Konto löschen',
-                            onPressed: isBusy ? null : () => _deleteUser(u),
-                          ),
-                          const SizedBox(width: 4),
-                          const Icon(Icons.arrow_forward_ios, size: 16),
-                        ],
-                      ),
-                      onTap: isBusy ? null : () => _loginUser(u),
-                    );
-                  },
-                ),
-              const SizedBox(height: 16),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton.icon(
-                  icon: const Icon(Icons.person_add),
-                  label: const Text('Neuen Benutzer erstellen'),
-                  onPressed: !isBusy && provider.baseUrl.isNotEmpty
-                      ? () => setState(() => _showCreate = true)
-                      : null,
-                ),
-              ),
-            ],
+    child: Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          const Text(
+            'Anmelden',
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
           ),
-        ),
-      );
+          const SizedBox(height: 4),
+          Text(
+            'Wähle einen Benutzer oder erstelle einen neuen.',
+            style: TextStyle(color: context.cs.onSurfaceVariant, fontSize: 13),
+          ),
+          const SizedBox(height: 16),
+          if (isBusy)
+            const Center(child: CircularProgressIndicator())
+          else if (_fetchError != null)
+            _buildFetchError(_fetchError!)
+          else if (_users.isEmpty)
+            Text(
+              provider.baseUrl.isNotEmpty
+                  ? 'Keine Benutzer vorhanden.'
+                  : 'Kein Server konfiguriert.',
+              style: TextStyle(color: context.cs.onSurfaceVariant),
+            )
+          else
+            ListView.separated(
+              shrinkWrap: true,
+              physics: const NeverScrollableScrollPhysics(),
+              itemCount: _users.length,
+              separatorBuilder: (_, _) => const Divider(height: 1),
+              itemBuilder: (_, i) {
+                final u = _users[i];
+                return ListTile(
+                  leading: CircleAvatar(
+                    backgroundColor: Colors.blue.shade700,
+                    child: Text(
+                      u[0].toUpperCase(),
+                      style: const TextStyle(color: Colors.white),
+                    ),
+                  ),
+                  title: Text(u),
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      IconButton(
+                        icon: Icon(
+                          Icons.delete_outline,
+                          color: context.tone(Colors.red),
+                          size: 20,
+                        ),
+                        tooltip: 'Konto löschen',
+                        onPressed: isBusy ? null : () => _deleteUser(u),
+                      ),
+                      const SizedBox(width: 4),
+                      const Icon(Icons.arrow_forward_ios, size: 16),
+                    ],
+                  ),
+                  onTap: isBusy ? null : () => _loginUser(u),
+                );
+              },
+            ),
+          const SizedBox(height: 16),
+          SizedBox(
+            width: double.infinity,
+            child: ElevatedButton.icon(
+              icon: const Icon(Icons.person_add),
+              label: const Text('Neuen Benutzer erstellen'),
+              onPressed: !isBusy && provider.baseUrl.isNotEmpty
+                  ? () => setState(() => _showCreate = true)
+                  : null,
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 
   Widget _buildFetchError(String error) => Container(
-        padding: const EdgeInsets.all(10),
-        decoration: BoxDecoration(
-          color: context.tone(Colors.red).withAlpha(30),
-          borderRadius: BorderRadius.circular(8),
-          border: Border.all(color: context.tone(Colors.red).withAlpha(120)),
+    padding: const EdgeInsets.all(10),
+    decoration: BoxDecoration(
+      color: context.tone(Colors.red).withAlpha(30),
+      borderRadius: BorderRadius.circular(8),
+      border: Border.all(color: context.tone(Colors.red).withAlpha(120)),
+    ),
+    child: Row(
+      children: [
+        Icon(Icons.error_outline, color: context.tone(Colors.red), size: 20),
+        const SizedBox(width: 8),
+        Expanded(
+          child: Text(
+            'Server nicht erreichbar: $error\nBitte URL in den Einstellungen prüfen.',
+            style: TextStyle(color: context.tone(Colors.red), fontSize: 12),
+          ),
         ),
-        child: Row(
-          children: [
-            Icon(Icons.error_outline, color: context.tone(Colors.red), size: 20),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Text(
-                'Server nicht erreichbar: $error\nBitte URL in den Einstellungen prüfen.',
-                style: TextStyle(color: context.tone(Colors.red), fontSize: 12),
-              ),
-            ),
-          ],
-        ),
-      );
+      ],
+    ),
+  );
 
   Widget _buildPasswordCard(StudyPlanProvider provider) => Card(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    child: Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              Row(
-                children: [
-                  IconButton(
-                    icon: const Icon(Icons.arrow_back),
-                    onPressed: () => setState(() {
-                      _needsPassword = false;
-                      _pendingUser = null;
-                    }),
-                  ),
-                  Text(
-                    'Passwort für $_pendingUser',
-                    style: const TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ],
+              IconButton(
+                icon: const Icon(Icons.arrow_back),
+                onPressed: () => setState(() {
+                  _needsPassword = false;
+                  _pendingUser = null;
+                }),
               ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _pwCtrl,
-                obscureText: _obscurePw,
-                decoration: InputDecoration(
-                  labelText: 'Passwort',
-                  suffixIcon: IconButton(
-                    icon: Icon(
-                      _obscurePw ? Icons.visibility : Icons.visibility_off,
-                    ),
-                    onPressed: () => setState(() => _obscurePw = !_obscurePw),
-                  ),
+              Text(
+                'Passwort für $_pendingUser',
+                style: const TextStyle(
+                  fontSize: 16,
+                  fontWeight: FontWeight.bold,
                 ),
-                onSubmitted: (_) => _submitPassword(),
-              ),
-              const SizedBox(height: 16),
-              SizedBox(
-                width: double.infinity,
-                child: provider.isLoading
-                    ? const Center(child: CircularProgressIndicator())
-                    : ElevatedButton(
-                        onPressed: _submitPassword,
-                        child: const Text('Anmelden'),
-                      ),
               ),
             ],
           ),
-        ),
-      );
+          const SizedBox(height: 12),
+          TextField(
+            controller: _pwCtrl,
+            obscureText: _obscurePw,
+            decoration: InputDecoration(
+              labelText: 'Passwort',
+              suffixIcon: IconButton(
+                icon: Icon(
+                  _obscurePw ? Icons.visibility : Icons.visibility_off,
+                ),
+                onPressed: () => setState(() => _obscurePw = !_obscurePw),
+              ),
+            ),
+            onSubmitted: (_) => _submitPassword(),
+          ),
+          const SizedBox(height: 16),
+          SizedBox(
+            width: double.infinity,
+            child: provider.isLoading
+                ? const Center(child: CircularProgressIndicator())
+                : ElevatedButton(
+                    onPressed: _submitPassword,
+                    child: const Text('Anmelden'),
+                  ),
+          ),
+        ],
+      ),
+    ),
+  );
 
   Widget _buildCreateCard(StudyPlanProvider provider) => Card(
-        child: Padding(
-          padding: const EdgeInsets.all(16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
+    child: Padding(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              Row(
-                children: [
-                  IconButton(
-                    icon: const Icon(Icons.arrow_back),
-                    onPressed: () => setState(() => _showCreate = false),
-                  ),
-                  const Text(
-                    'Neuen Benutzer erstellen',
-                    style: TextStyle(
-                      fontSize: 16,
-                      fontWeight: FontWeight.bold,
-                    ),
-                  ),
-                ],
+              IconButton(
+                icon: const Icon(Icons.arrow_back),
+                onPressed: () => setState(() => _showCreate = false),
               ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _newUserCtrl,
-                decoration: const InputDecoration(labelText: 'Benutzername *'),
-                textInputAction: TextInputAction.next,
-              ),
-              const SizedBox(height: 12),
-              TextField(
-                controller: _newPwCtrl,
-                obscureText: _obscureNewPw,
-                decoration: InputDecoration(
-                  labelText: 'Passwort * (mindestens '
-                      '${ApiService.minPasswordLength} Zeichen)',
-                  suffixIcon: IconButton(
-                    icon: Icon(
-                      _obscureNewPw ? Icons.visibility : Icons.visibility_off,
-                    ),
-                    onPressed: () =>
-                        setState(() => _obscureNewPw = !_obscureNewPw),
-                  ),
-                ),
-                onSubmitted: (_) => _createUser(),
-              ),
-              const SizedBox(height: 16),
-              SizedBox(
-                width: double.infinity,
-                child: provider.isLoading
-                    ? const Center(child: CircularProgressIndicator())
-                    : ElevatedButton(
-                        onPressed: _createUser,
-                        child: const Text('Erstellen & Anmelden'),
-                      ),
+              const Text(
+                'Neuen Benutzer erstellen',
+                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
               ),
             ],
           ),
-        ),
-      );
+          const SizedBox(height: 12),
+          TextField(
+            controller: _newUserCtrl,
+            decoration: const InputDecoration(labelText: 'Benutzername *'),
+            textInputAction: TextInputAction.next,
+          ),
+          const SizedBox(height: 12),
+          TextField(
+            controller: _newPwCtrl,
+            obscureText: _obscureNewPw,
+            decoration: InputDecoration(
+              labelText:
+                  'Passwort * (mindestens '
+                  '${ApiService.minPasswordLength} Zeichen)',
+              suffixIcon: IconButton(
+                icon: Icon(
+                  _obscureNewPw ? Icons.visibility : Icons.visibility_off,
+                ),
+                onPressed: () => setState(() => _obscureNewPw = !_obscureNewPw),
+              ),
+            ),
+            onSubmitted: (_) => _createUser(),
+          ),
+          const SizedBox(height: 16),
+          SizedBox(
+            width: double.infinity,
+            child: provider.isLoading
+                ? const Center(child: CircularProgressIndicator())
+                : ElevatedButton(
+                    onPressed: _createUser,
+                    child: const Text('Erstellen & Anmelden'),
+                  ),
+          ),
+        ],
+      ),
+    ),
+  );
 }

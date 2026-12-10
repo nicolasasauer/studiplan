@@ -29,7 +29,12 @@ void main() {
 
     test('copyWith preserves unchanged fields and allows null override', () {
       final l = Lecture(
-          id: 'x', name: 'Test', ects: 3, season: 'summer', color: '#4ECDC4');
+        id: 'x',
+        name: 'Test',
+        ects: 3,
+        season: 'summer',
+        color: '#4ECDC4',
+      );
       final l2 = l.copyWith(name: 'Test2');
       expect(l2.name, 'Test2');
       expect(l2.ects, 3);
@@ -46,9 +51,19 @@ void main() {
         season: 'winter',
         lectures: [
           Lecture(
-              id: 'l1', name: 'A', ects: 5, season: 'winter', color: '#FF6B6B'),
+            id: 'l1',
+            name: 'A',
+            ects: 5,
+            season: 'winter',
+            color: '#FF6B6B',
+          ),
           Lecture(
-              id: 'l2', name: 'B', ects: 3, season: 'both', color: '#4ECDC4'),
+            id: 'l2',
+            name: 'B',
+            ects: 3,
+            season: 'both',
+            color: '#4ECDC4',
+          ),
         ],
       );
       expect(sem.totalEcts, 8);
@@ -61,20 +76,22 @@ void main() {
         season: 'winter',
         lectures: [
           Lecture(
-              id: 'l1',
-              name: 'A',
-              ects: 5,
-              season: 'winter',
-              color: '#FF6B6B',
-              passed: true,
-              grade: 2.0),
+            id: 'l1',
+            name: 'A',
+            ects: 5,
+            season: 'winter',
+            color: '#FF6B6B',
+            passed: true,
+            grade: 2.0,
+          ),
           Lecture(
-              id: 'l2',
-              name: 'B',
-              ects: 3,
-              season: 'both',
-              color: '#4ECDC4',
-              passed: false),
+            id: 'l2',
+            name: 'B',
+            ects: 3,
+            season: 'both',
+            color: '#4ECDC4',
+            passed: false,
+          ),
         ],
       );
       expect(sem.averageGrade(), 2.0);
@@ -87,29 +104,28 @@ void main() {
         season: 'winter',
         lectures: [
           Lecture(
-              id: 'l1',
-              name: 'A',
-              ects: 10,
-              season: 'winter',
-              color: '#FF6B6B',
-              passed: true,
-              grade: 1.0),
+            id: 'l1',
+            name: 'A',
+            ects: 10,
+            season: 'winter',
+            color: '#FF6B6B',
+            passed: true,
+            grade: 1.0,
+          ),
           Lecture(
-              id: 'l2',
-              name: 'B',
-              ects: 5,
-              season: 'both',
-              color: '#4ECDC4',
-              passed: true,
-              grade: 3.0),
+            id: 'l2',
+            name: 'B',
+            ects: 5,
+            season: 'both',
+            color: '#4ECDC4',
+            passed: true,
+            grade: 3.0,
+          ),
         ],
       );
 
       expect(sem.averageGrade(), 2.0);
-      expect(
-        sem.averageGrade(weightedByEcts: true),
-        closeTo(1.6667, 0.0001),
-      );
+      expect(sem.averageGrade(weightedByEcts: true), closeTo(1.6667, 0.0001));
     });
   });
 
@@ -162,40 +178,44 @@ void main() {
       expect(restored.semesters.first.lectures.first.semesterId, 's1');
     });
 
-    test('fromJson infers configured for older persisted plans without flag', () {
-      final decoded = {
-        'planName': 'Altbestand',
-        'regularSemesters': 6,
-        'startSeason': 'winter',
-        'semesters': [
-          {
-            'id': 'semester-1',
-            'number': 1,
-            'season': 'winter',
-            'lectures': [],
-          },
-        ],
-        'parkingLot': [],
-      };
+    test(
+      'fromJson infers configured for older persisted plans without flag',
+      () {
+        final decoded = {
+          'planName': 'Altbestand',
+          'regularSemesters': 6,
+          'startSeason': 'winter',
+          'semesters': [
+            {
+              'id': 'semester-1',
+              'number': 1,
+              'season': 'winter',
+              'lectures': [],
+            },
+          ],
+          'parkingLot': [],
+        };
 
-      final restored = StudyPlan.fromJson(decoded);
+        final restored = StudyPlan.fromJson(decoded);
 
-      expect(restored.isConfigured, isTrue);
-      expect(restored.isEffectivelyConfigured, isTrue);
-      expect(restored.weightAverageGradeByEcts, isFalse);
-    });
+        expect(restored.isConfigured, isTrue);
+        expect(restored.isEffectivelyConfigured, isTrue);
+        expect(restored.weightAverageGradeByEcts, isFalse);
+      },
+    );
 
     test('totals leave the parking lot out', () {
       final plan = StudyPlan(
         parkingLot: [
           Lecture(
-              id: 'p1',
-              name: 'P',
-              ects: 4,
-              season: 'both',
-              color: '#FF6B6B',
-              passed: true,
-              grade: 1.0),
+            id: 'p1',
+            name: 'P',
+            ects: 4,
+            season: 'both',
+            color: '#FF6B6B',
+            passed: true,
+            grade: 1.0,
+          ),
         ],
         semesters: [
           Semester(
@@ -204,19 +224,21 @@ void main() {
             season: 'winter',
             lectures: [
               Lecture(
-                  id: 'l1',
-                  name: 'A',
-                  ects: 5,
-                  season: 'winter',
-                  color: '#FF6B6B',
-                  passed: true,
-                  grade: 3.0),
+                id: 'l1',
+                name: 'A',
+                ects: 5,
+                season: 'winter',
+                color: '#FF6B6B',
+                passed: true,
+                grade: 3.0,
+              ),
               Lecture(
-                  id: 'l2',
-                  name: 'B',
-                  ects: 3,
-                  season: 'both',
-                  color: '#4ECDC4'),
+                id: 'l2',
+                name: 'B',
+                ects: 3,
+                season: 'both',
+                color: '#4ECDC4',
+              ),
             ],
           ),
         ],
@@ -228,43 +250,49 @@ void main() {
       expect(plan.calculateAverageGrade(weightedByEcts: true), 3.0);
     });
 
-    test('fromJson normalizes lecture locations for semester and parking lot', () {
-      final restored = StudyPlan.fromJson({
-        'planName': 'Altbestand',
-        'regularSemesters': 6,
-        'startSeason': 'winter',
-        'isConfigured': true,
-        'semesters': [
-          {
-            'id': 'semester-1',
-            'number': 1,
-            'season': 'winter',
-            'lectures': [
-              {
-                'id': 'l1',
-                'name': 'Mathe',
-                'ects': 5,
-                'season': 'winter',
-                'color': '#FF6B6B',
-              },
-            ],
-          },
-        ],
-        'parkingLot': [
-          {
-            'id': 'p1',
-            'name': 'Seminar',
-            'ects': 3,
-            'season': 'both',
-            'color': '#4ECDC4',
-            'semesterId': 'legacy-semester',
-          },
-        ],
-      });
+    test(
+      'fromJson normalizes lecture locations for semester and parking lot',
+      () {
+        final restored = StudyPlan.fromJson({
+          'planName': 'Altbestand',
+          'regularSemesters': 6,
+          'startSeason': 'winter',
+          'isConfigured': true,
+          'semesters': [
+            {
+              'id': 'semester-1',
+              'number': 1,
+              'season': 'winter',
+              'lectures': [
+                {
+                  'id': 'l1',
+                  'name': 'Mathe',
+                  'ects': 5,
+                  'season': 'winter',
+                  'color': '#FF6B6B',
+                },
+              ],
+            },
+          ],
+          'parkingLot': [
+            {
+              'id': 'p1',
+              'name': 'Seminar',
+              'ects': 3,
+              'season': 'both',
+              'color': '#4ECDC4',
+              'semesterId': 'legacy-semester',
+            },
+          ],
+        });
 
-      expect(restored.semesters.first.lectures.first.semesterId, 'semester-1');
-      expect(restored.parkingLot.first.semesterId, isNull);
-    });
+        expect(
+          restored.semesters.first.lectures.first.semesterId,
+          'semester-1',
+        );
+        expect(restored.parkingLot.first.semesterId, isNull);
+      },
+    );
 
     test('averageGrade respects ECTS weighting setting', () {
       final plan = StudyPlan(

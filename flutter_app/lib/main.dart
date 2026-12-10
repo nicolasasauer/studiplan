@@ -67,7 +67,7 @@ class _StudiPlanAppState extends State<StudiPlanApp> {
         ChangeNotifierProvider<BackupService>.value(value: _backup),
       ],
       child: Consumer<ThemeService>(
-        builder: (_, theme, __) => MaterialApp(
+        builder: (_, theme, _) => MaterialApp(
           title: 'StudiPlan',
           debugShowCheckedModeBanner: false,
           theme: AppTheme.light(),
@@ -89,7 +89,7 @@ class _AppRouter extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Consumer<StudyPlanProvider>(
-      builder: (_, provider, __) {
+      builder: (_, provider, _) {
         if (!provider.isInitialized) {
           return const Scaffold(
             body: Center(child: CircularProgressIndicator()),

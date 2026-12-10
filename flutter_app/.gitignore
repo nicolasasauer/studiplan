@@ -5,3 +5,8 @@
 .pub-cache/
 .pub/
 build/
+
+# Von Flutter pro Rechner erzeugt, enthalten lokale Pfade
+ios/Flutter/Generated.xcconfig
+ios/Flutter/flutter_export_environment.sh
+ios/Flutter/ephemeral/flutter_native_integration.env

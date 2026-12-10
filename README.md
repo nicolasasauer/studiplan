@@ -3,7 +3,7 @@
 [![Docker Pulls](https://img.shields.io/badge/ghcr.io-nicolasasauer%2Fstudiumsplaner-2496ED?style=flat-square&logo=docker&logoColor=white)](https://github.com/nicolasasauer/studiumsplaner/pkgs/container/studiumsplaner)
 [![Docker Image Size](https://ghcr-badge.egpl.dev/nicolasasauer/studiumsplaner/size)](https://github.com/nicolasasauer/studiumsplaner/pkgs/container/studiumsplaner)
 [![GitHub Stars](https://img.shields.io/github/stars/nicolasasauer/studiumsplaner?style=flat-square&logo=github)](https://github.com/nicolasasauer/studiumsplaner/stargazers)
-[![Build Status](https://img.shields.io/github/actions/workflow/status/nicolasasauer/studiumsplaner/docker-publish.yml?branch=main&style=flat-square&label=build)](https://github.com/nicolasasauer/studiumsplaner/actions/workflows/docker-publish.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/nicolasasauer/studiplan/ci.yml?branch=main&style=flat-square&label=CI)](https://github.com/nicolasasauer/studiplan/actions/workflows/ci.yml)
 
 Wenn dir das Projekt hilft, freue ich mich ueber einen Stern.
 
@@ -192,6 +192,8 @@ scripts/
 2. `npm run typecheck` ausfuehren
 3. `npm run build` ausfuehren
 4. README, Lizenz und Repository-Metadaten pruefen
+
+CI, Android-Releases per Tag `v*`, benoetigte Secrets und Pflicht-Checks: siehe [`docs/CI.md`](docs/CI.md).
 
 ## Disclaimer (Vibe-Coding)
 

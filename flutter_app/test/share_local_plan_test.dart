@@ -16,8 +16,7 @@ Future<StudyPlanProvider> _localProvider(
   FakeApi? api,
 ]) async {
   SharedPreferences.setMockInitialValues({});
-  final provider =
-      StudyPlanProvider(apiFactory: (_) => api ?? FakeApi(server));
+  final provider = StudyPlanProvider(apiFactory: (_) => api ?? FakeApi(server));
   await provider.initialize();
   await provider.enterLocalMode();
   await provider.initializePlan('Lokaler Plan', 3, 'winter');
@@ -62,8 +61,7 @@ void main() {
 
       // Nach einem Neustart ist die App im Servermodus beim neuen Konto.
       provider.dispose();
-      final restarted =
-          StudyPlanProvider(apiFactory: (_) => FakeApi(server));
+      final restarted = StudyPlanProvider(apiFactory: (_) => FakeApi(server));
       await restarted.initialize();
       expect(restarted.localMode, isFalse);
       expect(restarted.currentUser, 'Neu');
@@ -260,8 +258,9 @@ void main() {
     provider.dispose();
   });
 
-  testWidgets('dialog asks about an existing server plan and uploads',
-      (tester) async {
+  testWidgets('dialog asks about an existing server plan and uploads', (
+    tester,
+  ) async {
     final server = FakeServer()..plan = _serverPlan('Serverplan');
     late StudyPlanProvider provider;
     await tester.runAsync(() async {
@@ -269,36 +268,43 @@ void main() {
     });
     bool? shared;
 
-    await tester.pumpWidget(ChangeNotifierProvider.value(
-      value: provider,
-      child: MaterialApp(
-        // InkSparkle braucht einen Shader, den es im Testlauf nicht gibt.
-        theme: ThemeData(splashFactory: InkRipple.splashFactory),
-        home: Builder(
-          builder: (context) => TextButton(
-            onPressed: () async {
-              shared = await showDialog<bool>(
-                context: context,
-                builder: (_) => const ShareLocalPlanDialog(),
-              );
-            },
-            child: const Text('öffnen'),
+    await tester.pumpWidget(
+      ChangeNotifierProvider.value(
+        value: provider,
+        child: MaterialApp(
+          // InkSparkle braucht einen Shader, den es im Testlauf nicht gibt.
+          theme: ThemeData(splashFactory: InkRipple.splashFactory),
+          home: Builder(
+            builder: (context) => TextButton(
+              onPressed: () async {
+                shared = await showDialog<bool>(
+                  context: context,
+                  builder: (_) => const ShareLocalPlanDialog(),
+                );
+              },
+              child: const Text('öffnen'),
+            ),
           ),
         ),
       ),
-    ));
+    );
     await tester.tap(find.text('öffnen'));
     await tester.pumpAndSettle();
 
     await tester.enterText(
-        find.widgetWithText(TextField, 'Server-URL'), 'http://server.test');
+      find.widgetWithText(TextField, 'Server-URL'),
+      'http://server.test',
+    );
     await tester.enterText(
-        find.widgetWithText(TextField, 'Benutzername auf dem Server'),
-        'Alice');
+      find.widgetWithText(TextField, 'Benutzername auf dem Server'),
+      'Alice',
+    );
     await tester.tap(find.text('Bestehendes Konto'));
     await tester.pump();
-    await tester.enterText(find.widgetWithText(TextField, 'Passwort *'),
-        FakeServer.alicePassword);
+    await tester.enterText(
+      find.widgetWithText(TextField, 'Passwort *'),
+      FakeServer.alicePassword,
+    );
     await tester.runAsync(() async {
       await tester.tap(find.text('Plan freigeben'));
       await Future<void>.delayed(const Duration(milliseconds: 50));
@@ -330,8 +336,7 @@ class _FailingGetApi extends FakeApi {
   Future<ApiResult<Map<String, dynamic>>> getPlan(
     String username,
     String token,
-  ) async =>
-      const ApiResult(error: 'HTTP 500');
+  ) async => const ApiResult(error: 'HTTP 500');
 }
 
 /// Anmeldung klappt, Speichern schlägt fehl, bis [saveFails] `false` ist.

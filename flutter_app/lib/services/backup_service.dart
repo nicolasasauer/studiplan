@@ -77,8 +77,10 @@ class SafBackupFolder implements BackupFolder {
       const [];
 
   @override
-  Future<void> write(String name, String content) => channel
-      .invokeMethod('write', {'uri': uri, 'name': name, 'content': content});
+  Future<void> write(String name, String content) => channel.invokeMethod(
+    'write',
+    {'uri': uri, 'name': name, 'content': content},
+  );
 
   @override
   Future<void> delete(String name) =>
@@ -98,9 +100,9 @@ class BackupService extends ChangeNotifier {
     BackupFolder Function(String location)? openFolder,
     Future<({String location, String label})?> Function()? pickFolder,
     DateTime Function()? clock,
-  })  : _openFolder = openFolder ?? _platformFolder,
-        _pickFolder = pickFolder ?? _platformPick,
-        _clock = clock ?? DateTime.now;
+  }) : _openFolder = openFolder ?? _platformFolder,
+       _pickFolder = pickFolder ?? _platformPick,
+       _clock = clock ?? DateTime.now;
 
   static const _kLocation = 'sp_backup_location';
   static const _kLabel = 'sp_backup_label';
@@ -154,8 +156,9 @@ class BackupService extends ChangeNotifier {
     _label = prefs.getString(_kLabel);
     _interval = BackupInterval.fromName(prefs.getString(_kInterval));
     final last = prefs.getInt(_kLast);
-    _lastBackup =
-        last == null ? null : DateTime.fromMillisecondsSinceEpoch(last);
+    _lastBackup = last == null
+        ? null
+        : DateTime.fromMillisecondsSinceEpoch(last);
     _loaded = true;
     notifyListeners();
   }
@@ -194,7 +197,8 @@ class BackupService extends ChangeNotifier {
   /// Runs the backup when [isDue]. Errors are kept in [lastError] instead
   /// of thrown: a failing backup must not get in the way of the app.
   Future<void> runIfDue(
-      Future<List<BackupSnapshot>> Function() snapshots) async {
+    Future<List<BackupSnapshot>> Function() snapshots,
+  ) async {
     if (!isDue || _running) return;
     try {
       await runNow(await snapshots());
@@ -238,15 +242,20 @@ class BackupService extends ChangeNotifier {
 
   /// Deletes all but the newest [keep] backups of [slug]. The date in the
   /// name sorts them, [existing] plus today's file are the candidates.
-  Future<void> _prune(BackupFolder folder, List<String> existing,
-      String slug, DateTime now) async {
+  Future<void> _prune(
+    BackupFolder folder,
+    List<String> existing,
+    String slug,
+    DateTime now,
+  ) async {
     final prefix = '$filePrefix${slug}_';
-    final dated = RegExp('^${RegExp.escape(prefix)}\\d{4}-\\d{2}-\\d{2}\\.json\$');
+    final dated = RegExp(
+      '^${RegExp.escape(prefix)}\\d{4}-\\d{2}-\\d{2}\\.json\$',
+    );
     final names = {
       ...existing.where(dated.hasMatch),
       fileName(slug, now),
-    }.toList()
-      ..sort();
+    }.toList()..sort();
     if (names.length <= keep) return;
     for (final name in names.take(names.length - keep)) {
       await folder.delete(name);
@@ -275,8 +284,8 @@ class BackupService extends ChangeNotifier {
 
   static BackupFolder _platformFolder(String location) =>
       !kIsWeb && Platform.isAndroid
-          ? SafBackupFolder(location)
-          : DirectoryBackupFolder(location);
+      ? SafBackupFolder(location)
+      : DirectoryBackupFolder(location);
 
   static Future<({String location, String label})?> _platformPick() async {
     if (!kIsWeb && Platform.isAndroid) {
@@ -285,8 +294,9 @@ class BackupService extends ChangeNotifier {
       if (picked == null) return null;
       return (location: picked['uri']!, label: picked['name']!);
     }
-    final path =
-        await FilePicker.getDirectoryPath(dialogTitle: 'Backup-Ordner wählen');
+    final path = await FilePicker.getDirectoryPath(
+      dialogTitle: 'Backup-Ordner wählen',
+    );
     if (path == null) return null;
     return (location: path, label: path);
   }

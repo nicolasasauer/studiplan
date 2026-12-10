@@ -62,19 +62,30 @@ void main() {
     expect(link.host, 'studiplan');
     final data = link.queryParameters['plan']!;
     expect(data, isNot(contains('=')));
-    final plan = StudyPlan.fromJson(jsonDecode(
-        utf8.decode(base64Url.decode(base64Url.normalize(data)))));
+    final plan = StudyPlan.fromJson(
+      jsonDecode(utf8.decode(base64Url.decode(base64Url.normalize(data)))),
+    );
     expect(plan.planName, 'Mechatronik B.Sc.');
     expect(plan.semesters.single.number, 2);
     // Without a start year there is none in the link.
     final raw = jsonDecode(
-        utf8.decode(base64Url.decode(base64Url.normalize(data))));
+      utf8.decode(base64Url.decode(base64Url.normalize(data))),
+    );
     expect(raw['startSeason'], 'winter');
     expect((raw as Map).containsKey('startYear'), isFalse);
     p.plan.startYear = 2025;
-    final withYear = jsonDecode(utf8.decode(base64Url.decode(base64Url
-        .normalize(FocusFlowHandoff.link(p.plan, p.plan.semesters[1])
-            .queryParameters['plan']!))));
+    final withYear = jsonDecode(
+      utf8.decode(
+        base64Url.decode(
+          base64Url.normalize(
+            FocusFlowHandoff.link(
+              p.plan,
+              p.plan.semesters[1],
+            ).queryParameters['plan']!,
+          ),
+        ),
+      ),
+    );
     expect(withYear['startYear'], 2025);
 
     final lectures = plan.semesters.single.lectures;
@@ -106,8 +117,12 @@ void main() {
           return null;
         },
       );
-      addTearDown(() => tester.binding.defaultBinaryMessenger
-          .setMockMethodCallHandler(SystemChannels.platform, null));
+      addTearDown(
+        () => tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        ),
+      );
 
       SharedPreferences.setMockInitialValues({});
       final p = StudyPlanProvider();
@@ -176,8 +191,13 @@ void main() {
     await p.addLecture(_lecture('Ethik'), null);
 
     final link = FocusFlowHandoff.planLink(p.plan);
-    final plan = StudyPlan.fromJson(jsonDecode(utf8.decode(
-        base64Url.decode(base64Url.normalize(link.queryParameters['plan']!)))));
+    final plan = StudyPlan.fromJson(
+      jsonDecode(
+        utf8.decode(
+          base64Url.decode(base64Url.normalize(link.queryParameters['plan']!)),
+        ),
+      ),
+    );
     expect(plan.semesters.map((s) => s.number), [1, 2, 3]);
     expect(plan.semesters[1].lectures.single.examDate, '2027-02-12');
     // The parking lot is not being studied yet.
@@ -237,9 +257,7 @@ void main() {
       expect(find.text('Plan an Focus Flow gesendet'), findsOneWidget);
     });
 
-    testWidgets('a request during start-up waits for the plan', (
-      tester,
-    ) async {
+    testWidgets('a request during start-up waits for the plan', (tester) async {
       // A plan saved earlier, which the next start loads again.
       SharedPreferences.setMockInitialValues({});
       final before = StudyPlanProvider();

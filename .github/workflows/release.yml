@@ -1,0 +1,178 @@
+name: Release
+
+# Pushing a tag like v1.2.0 (or v1.2.0-beta.1 for a pre-release) builds the
+# signed Android APK and AAB and publishes them as a GitHub release with
+# notes generated from the commits since the previous v* tag.
+#
+# Only people with write access can push tags, so the signing secrets never
+# reach code from forks. They are handed to single steps, not to the job.
+# Setup of the secrets: docs/CI.md.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+    working-directory: flutter_app
+
+jobs:
+  android:
+    name: Release Android (APK + AAB)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    permissions:
+      contents: write
+    steps:
+      # Fails first, before anything is installed.
+      - name: Check signing secrets
+        working-directory: .
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          missing=()
+          [ -n "$KEYSTORE_BASE64" ] || missing+=(KEYSTORE_BASE64)
+          [ -n "$KEYSTORE_PASSWORD" ] || missing+=(KEYSTORE_PASSWORD)
+          [ -n "$KEY_ALIAS" ] || missing+=(KEY_ALIAS)
+          if [ ${#missing[@]} -gt 0 ]; then
+            echo "::error title=Signaturschlüssel fehlt::Repo-Secrets fehlen: ${missing[*]}. Ohne sie kann keine signierte Release-APK/AAB gebaut werden. Anleitung: docs/CI.md (Abschnitt Secrets)."
+            exit 1
+          fi
+
+      - name: Check tag
+        id: version
+        working-directory: .
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          if [[ ! "$TAG" =~ ^v([0-9]+\.[0-9]+\.[0-9]+)(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "::error::Tag '$TAG' ist keine Version der Form v1.2.3 oder v1.2.3-beta.1."
+            exit 1
+          fi
+          echo "name=${TAG#v}" >> "$GITHUB_OUTPUT"
+          if [ -n "${BASH_REMATCH[2]}" ]; then
+            echo "prerelease=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "prerelease=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Full history: commit count (versionCode) and release notes.
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: ./.github/actions/setup-flutter
+        with:
+          java: 'true'
+
+      - name: Test
+        run: flutter test --reporter failures-only
+
+      # Kept outside the checkout; removed again in the last step.
+      - name: Write keystore
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          # Optional; without it the keystore password is used.
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          keystore="$RUNNER_TEMP/release.jks"
+          if ! printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$keystore" 2>/dev/null || [ ! -s "$keystore" ]; then
+            echo "::error::KEYSTORE_BASE64 ist kein gültiges Base64. Siehe docs/CI.md."
+            exit 1
+          fi
+          key_password="${KEY_PASSWORD:-$KEYSTORE_PASSWORD}"
+          # java.util.Properties reads backslashes as escapes.
+          esc() { printf '%s' "${1//\\/\\\\}"; }
+          {
+            echo "storeFile=$keystore"
+            echo "storePassword=$(esc "$KEYSTORE_PASSWORD")"
+            echo "keyAlias=$(esc "$KEY_ALIAS")"
+            echo "keyPassword=$(esc "$key_password")"
+          } > android/key.properties
+          if ! keytool -list -keystore "$keystore" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" > /dev/null; then
+            echo "::error::Keystore lässt sich mit KEYSTORE_PASSWORD/KEY_ALIAS nicht öffnen. Siehe docs/CI.md."
+            exit 1
+          fi
+
+      # versionCode = number of commits up to the tag: only grows, and
+      # continues the numbering of the earlier builds from main.
+      - name: Build APK and AAB
+        env:
+          BUILD_NAME: ${{ steps.version.outputs.name }}
+        run: |
+          build_number=$(git rev-list --count HEAD)
+          echo "versionName $BUILD_NAME, versionCode $build_number"
+          flutter build appbundle --release --build-name="$BUILD_NAME" --build-number="$build_number"
+          flutter build apk --release --build-name="$BUILD_NAME" --build-number="$build_number"
+
+      # Guards against a release silently signed with the debug key.
+      - name: Verify signature
+        env:
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+        run: |
+          apksigner=$(ls -d "$ANDROID_HOME"/build-tools/*/apksigner | sort -V | tail -1)
+          norm() { tr -d ': ' | tr '[:upper:]' '[:lower:]'; }
+          expected=$(keytool -list -v -keystore "$RUNNER_TEMP/release.jks" -storepass "$KEYSTORE_PASSWORD" -alias "$KEY_ALIAS" \
+            | sed -n 's/^.*SHA256: *//p' | head -1 | norm)
+          actual=$("$apksigner" verify --print-certs build/app/outputs/flutter-apk/app-release.apk \
+            | sed -n 's/^Signer #1 certificate SHA-256 digest: *//p' | norm)
+          if [ -z "$expected" ] || [ "$expected" != "$actual" ]; then
+            echo "::error::Die APK ist nicht mit dem Release-Schlüssel signiert."
+            exit 1
+          fi
+          echo "APK signiert mit Zertifikat SHA-256 $actual"
+
+      - name: Collect files
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          mkdir -p dist
+          cp build/app/outputs/flutter-apk/app-release.apk "dist/studiplan-$TAG.apk"
+          cp build/app/outputs/bundle/release/app-release.aab "dist/studiplan-$TAG.aab"
+          (cd dist && sha256sum * > SHA256SUMS.txt && cat SHA256SUMS.txt)
+
+      - name: Release notes from commits
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          previous=$(git describe --tags --abbrev=0 --match 'v*' "$TAG^" 2>/dev/null || true)
+          {
+            if [ -n "$previous" ]; then
+              echo "## Änderungen seit $previous"
+              range="$previous..$TAG"
+            else
+              echo "## Änderungen"
+              range="$TAG"
+            fi
+            echo
+            git log "$range" --no-merges --format='- %s (%h)'
+            echo
+            echo "**Android:** \`studiplan-$TAG.apk\` direkt installieren; \`studiplan-$TAG.aab\` ist für Google Play."
+            echo "Prüfsummen: \`SHA256SUMS.txt\`."
+          } > "$RUNNER_TEMP/notes.md"
+          cat "$RUNNER_TEMP/notes.md"
+
+      - uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3.0.5
+        with:
+          name: StudiPlan ${{ github.ref_name }}
+          body_path: ${{ runner.temp }}/notes.md
+          prerelease: ${{ steps.version.outputs.prerelease }}
+          files: flutter_app/dist/*
+          fail_on_unmatched_files: true
+
+      - name: Remove signing material
+        if: always()
+        run: rm -f "$RUNNER_TEMP/release.jks" android/key.properties

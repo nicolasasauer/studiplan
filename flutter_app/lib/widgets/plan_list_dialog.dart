@@ -69,8 +69,10 @@ class PlanListDialog extends StatelessWidget {
                 ),
                 title: Text(plan.name),
                 trailing: IconButton(
-                  icon: Icon(Icons.delete_outline,
-                      color: context.tone(Colors.red)),
+                  icon: Icon(
+                    Icons.delete_outline,
+                    color: context.tone(Colors.red),
+                  ),
                   tooltip: 'Plan löschen',
                   onPressed: () => _confirmDelete(context, provider, plan),
                 ),

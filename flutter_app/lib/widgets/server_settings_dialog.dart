@@ -22,7 +22,8 @@ class _ServerSettingsDialogState extends State<ServerSettingsDialog> {
   void initState() {
     super.initState();
     _urlCtrl = TextEditingController(
-        text: context.read<StudyPlanProvider>().baseUrl);
+      text: context.read<StudyPlanProvider>().baseUrl,
+    );
   }
 
   @override
@@ -34,9 +35,9 @@ class _ServerSettingsDialogState extends State<ServerSettingsDialog> {
   Future<void> _save() async {
     setState(() => _saving = true);
     try {
-      await context
-          .read<StudyPlanProvider>()
-          .updateBaseUrl(_urlCtrl.text.trim());
+      await context.read<StudyPlanProvider>().updateBaseUrl(
+        _urlCtrl.text.trim(),
+      );
       if (mounted) Navigator.pop(context);
     } finally {
       if (mounted) setState(() => _saving = false);
@@ -87,32 +88,37 @@ class _ServerSettingsDialogState extends State<ServerSettingsDialog> {
   Widget build(BuildContext context) {
     return Dialog(
       backgroundColor: context.cs.surfaceContainerLow,
-      shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16)),
-      insetPadding:
-          const EdgeInsets.symmetric(horizontal: 24, vertical: 48),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+      insetPadding: const EdgeInsets.symmetric(horizontal: 24, vertical: 48),
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(children: [
-              Icon(Icons.dns, color: context.tone(Colors.blue)),
-              const SizedBox(width: 8),
-              const Text('Server-Einstellungen',
-                  style: TextStyle(
-                      fontSize: 18, fontWeight: FontWeight.bold)),
-              const Spacer(),
-              IconButton(
+            Row(
+              children: [
+                Icon(Icons.dns, color: context.tone(Colors.blue)),
+                const SizedBox(width: 8),
+                const Text(
+                  'Server-Einstellungen',
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                ),
+                const Spacer(),
+                IconButton(
                   icon: const Icon(Icons.close),
-                  onPressed: () => Navigator.pop(context)),
-            ]),
+                  onPressed: () => Navigator.pop(context),
+                ),
+              ],
+            ),
             const SizedBox(height: 8),
             Text(
-                'Gib die URL deines StudiPlan-Servers ein.',
-                style:
-                    TextStyle(color: context.cs.onSurfaceVariant, fontSize: 13)),
+              'Gib die URL deines StudiPlan-Servers ein.',
+              style: TextStyle(
+                color: context.cs.onSurfaceVariant,
+                fontSize: 13,
+              ),
+            ),
             const SizedBox(height: 16),
             TextField(
               controller: _urlCtrl,
@@ -126,30 +132,36 @@ class _ServerSettingsDialogState extends State<ServerSettingsDialog> {
               onChanged: (_) => setState(() => _testResult = null),
             ),
             const SizedBox(height: 6),
-            Text('Beispiel: http://192.168.1.100:3000',
-                style:
-                    TextStyle(color: context.cs.outline, fontSize: 11)),
+            Text(
+              'Beispiel: http://192.168.1.100:3000',
+              style: TextStyle(color: context.cs.outline, fontSize: 11),
+            ),
             if (_testResult != null) ...[
               const SizedBox(height: 10),
               Container(
                 padding: const EdgeInsets.all(10),
                 decoration: BoxDecoration(
-                  color: (_testSuccess
-                          ? context.tone(Colors.green)
-                          : context.tone(Colors.red))
-                      .withAlpha(30),
-                  borderRadius: BorderRadius.circular(8),
-                  border: Border.all(
-                      color: (_testSuccess
+                  color:
+                      (_testSuccess
                               ? context.tone(Colors.green)
                               : context.tone(Colors.red))
-                          .withAlpha(120)),
+                          .withAlpha(30),
+                  borderRadius: BorderRadius.circular(8),
+                  border: Border.all(
+                    color:
+                        (_testSuccess
+                                ? context.tone(Colors.green)
+                                : context.tone(Colors.red))
+                            .withAlpha(120),
+                  ),
                 ),
                 child: Row(
                   children: [
                     Icon(
                       _testSuccess ? Icons.check_circle : Icons.error_outline,
-                      color: _testSuccess ? context.tone(Colors.green) : context.tone(Colors.red),
+                      color: _testSuccess
+                          ? context.tone(Colors.green)
+                          : context.tone(Colors.red),
                       size: 18,
                     ),
                     const SizedBox(width: 8),
@@ -157,7 +169,9 @@ class _ServerSettingsDialogState extends State<ServerSettingsDialog> {
                       child: Text(
                         _testResult!,
                         style: TextStyle(
-                          color: _testSuccess ? context.tone(Colors.green) : context.tone(Colors.red),
+                          color: _testSuccess
+                              ? context.tone(Colors.green)
+                              : context.tone(Colors.red),
                           fontSize: 12,
                         ),
                       ),
@@ -167,35 +181,37 @@ class _ServerSettingsDialogState extends State<ServerSettingsDialog> {
               ),
             ],
             const SizedBox(height: 16),
-            Row(children: [
-              Expanded(
-                child: OutlinedButton.icon(
-                  icon: _testing
-                      ? const SizedBox(
-                          width: 16,
-                          height: 16,
-                          child: CircularProgressIndicator(strokeWidth: 2),
-                        )
-                      : const Icon(Icons.wifi_find, size: 18),
-                  label: const Text('Verbindung testen'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: context.cs.onSurfaceVariant,
-                    side: BorderSide(color: context.cs.outline),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    icon: _testing
+                        ? const SizedBox(
+                            width: 16,
+                            height: 16,
+                            child: CircularProgressIndicator(strokeWidth: 2),
+                          )
+                        : const Icon(Icons.wifi_find, size: 18),
+                    label: const Text('Verbindung testen'),
+                    style: OutlinedButton.styleFrom(
+                      foregroundColor: context.cs.onSurfaceVariant,
+                      side: BorderSide(color: context.cs.outline),
+                    ),
+                    onPressed: _testing || _saving ? null : _testConnection,
                   ),
-                  onPressed: _testing || _saving ? null : _testConnection,
                 ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _saving
-                    ? const Center(child: CircularProgressIndicator())
-                    : ElevatedButton.icon(
-                        icon: const Icon(Icons.save),
-                        label: const Text('Speichern'),
-                        onPressed: _save,
-                      ),
-              ),
-            ]),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: _saving
+                      ? const Center(child: CircularProgressIndicator())
+                      : ElevatedButton.icon(
+                          icon: const Icon(Icons.save),
+                          label: const Text('Speichern'),
+                          onPressed: _save,
+                        ),
+                ),
+              ],
+            ),
           ],
         ),
       ),

@@ -3,13 +3,8 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:studi_plan/models/lecture.dart';
 import 'package:studi_plan/providers/study_plan_provider.dart';
 
-Lecture _lecture(String id, {String season = 'both'}) => Lecture(
-      id: id,
-      name: id,
-      ects: 5,
-      season: season,
-      color: '#4ECDC4',
-    );
+Lecture _lecture(String id, {String season = 'both'}) =>
+    Lecture(id: id, name: id, ects: 5, season: season, color: '#4ECDC4');
 
 /// A local plan with three semesters: s1 holds a and b, s2 holds c, the
 /// parking lot holds p.
@@ -27,8 +22,7 @@ Future<StudyPlanProvider> _provider() async {
   return provider;
 }
 
-List<String> _ids(List<Lecture> lectures) =>
-    lectures.map((l) => l.id).toList();
+List<String> _ids(List<Lecture> lectures) => lectures.map((l) => l.id).toList();
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -83,8 +77,7 @@ void main() {
       p.dispose();
     });
 
-    test('finds the lecture where it is now, not where a drag began',
-        () async {
+    test('finds the lecture where it is now, not where a drag began', () async {
       final p = await _provider();
       final s = p.plan.semesters;
       // Something (a sync, another dialog) moved it after the drag started.

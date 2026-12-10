@@ -51,12 +51,12 @@ class _ShareLocalPlanDialogState extends State<ShareLocalPlanDialog> {
       _error = null;
     });
     final result = await context.read<StudyPlanProvider>().shareLocalPlan(
-          serverUrl: _urlCtrl.text,
-          username: _userCtrl.text,
-          password: _pwCtrl.text.isEmpty ? null : _pwCtrl.text,
-          createAccount: _createAccount,
-          resolution: resolution,
-        );
+      serverUrl: _urlCtrl.text,
+      username: _userCtrl.text,
+      password: _pwCtrl.text.isEmpty ? null : _pwCtrl.text,
+      createAccount: _createAccount,
+      resolution: resolution,
+    );
     if (!mounted) return;
     setState(() => _busy = false);
 
@@ -97,7 +97,8 @@ class _ShareLocalPlanDialogState extends State<ShareLocalPlanDialog> {
             ElevatedButton(
               style: ElevatedButton.styleFrom(
                 backgroundColor: context.cs.error,
-                foregroundColor: context.cs.onError),
+                foregroundColor: context.cs.onError,
+              ),
               onPressed: () =>
                   Navigator.pop(context, ServerPlanResolution.uploadLocal),
               child: const Text('Lokalen Plan hochladen'),
@@ -118,24 +119,31 @@ class _ShareLocalPlanDialogState extends State<ShareLocalPlanDialog> {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Row(children: [
-              Icon(Icons.cloud_upload, color: context.tone(Colors.blue)),
-              const SizedBox(width: 8),
-              const Expanded(
-                child: Text('Mit Server synchronisieren',
-                    style:
-                        TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
-              ),
-              IconButton(
+            Row(
+              children: [
+                Icon(Icons.cloud_upload, color: context.tone(Colors.blue)),
+                const SizedBox(width: 8),
+                const Expanded(
+                  child: Text(
+                    'Mit Server synchronisieren',
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                  ),
+                ),
+                IconButton(
                   icon: const Icon(Icons.close),
-                  onPressed: _busy ? null : () => Navigator.pop(context)),
-            ]),
+                  onPressed: _busy ? null : () => Navigator.pop(context),
+                ),
+              ],
+            ),
             const SizedBox(height: 8),
             Text(
               'Der Plan wird auf den Server geladen und ist danach auf allen '
               'Geräten mit diesem Konto verfügbar. Der lokale Benutzer wird '
               'archiviert und lässt sich im lokalen Modus wiederherstellen.',
-              style: TextStyle(color: context.cs.onSurfaceVariant, fontSize: 13),
+              style: TextStyle(
+                color: context.cs.onSurfaceVariant,
+                fontSize: 13,
+              ),
             ),
             const SizedBox(height: 16),
             TextField(
@@ -152,21 +160,23 @@ class _ShareLocalPlanDialogState extends State<ShareLocalPlanDialog> {
             SegmentedButton<bool>(
               segments: const [
                 ButtonSegment(
-                    value: true,
-                    label: Text('Neues Konto'),
-                    icon: Icon(Icons.person_add)),
+                  value: true,
+                  label: Text('Neues Konto'),
+                  icon: Icon(Icons.person_add),
+                ),
                 ButtonSegment(
-                    value: false,
-                    label: Text('Bestehendes Konto'),
-                    icon: Icon(Icons.login)),
+                  value: false,
+                  label: Text('Bestehendes Konto'),
+                  icon: Icon(Icons.login),
+                ),
               ],
               selected: {_createAccount},
               onSelectionChanged: _busy
                   ? null
                   : (s) => setState(() {
-                        _createAccount = s.first;
-                        _error = null;
-                      }),
+                      _createAccount = s.first;
+                      _error = null;
+                    }),
             ),
             const SizedBox(height: 12),
             TextField(
@@ -185,7 +195,7 @@ class _ShareLocalPlanDialogState extends State<ShareLocalPlanDialog> {
               decoration: InputDecoration(
                 labelText: _createAccount
                     ? 'Passwort * (mindestens '
-                        '${ApiService.minPasswordLength} Zeichen)'
+                          '${ApiService.minPasswordLength} Zeichen)'
                     : 'Passwort *',
                 prefixIcon: const Icon(Icons.lock),
               ),
@@ -193,8 +203,10 @@ class _ShareLocalPlanDialogState extends State<ShareLocalPlanDialog> {
             ),
             if (_error != null) ...[
               const SizedBox(height: 12),
-              Text(_error!,
-                  style: TextStyle(color: context.tone(Colors.red), fontSize: 13)),
+              Text(
+                _error!,
+                style: TextStyle(color: context.tone(Colors.red), fontSize: 13),
+              ),
             ],
             const SizedBox(height: 20),
             SizedBox(

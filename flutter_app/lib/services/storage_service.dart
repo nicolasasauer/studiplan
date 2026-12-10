@@ -43,7 +43,8 @@ class StorageService {
     bool fallbackToLegacy = true,
   }) async {
     final prefs = await SharedPreferences.getInstance();
-    final raw = prefs.getString(_planKey(username: username, local: local)) ??
+    final raw =
+        prefs.getString(_planKey(username: username, local: local)) ??
         (fallbackToLegacy ? prefs.getString(_kPlan) : null);
     if (raw == null) return null;
     try {

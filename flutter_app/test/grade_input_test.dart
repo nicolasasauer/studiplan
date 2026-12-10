@@ -19,61 +19,69 @@ void main() {
     tester.view.physicalSize = const Size(500, 1600);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
-    await tester.pumpWidget(MaterialApp(
-      home: Scaffold(
-        body: AddLectureDialog(
-          existing: existing,
-          semesters: const [],
-          gradeScale: scale,
-          onSave: (l, _) async => saved = l,
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: AddLectureDialog(
+            existing: existing,
+            semesters: const [],
+            gradeScale: scale,
+            onSave: (l, _) async => saved = l,
+          ),
         ),
       ),
-    ));
+    );
     await steps();
     await tester.tap(find.text('Speichern'));
     await tester.pumpAndSettle();
     return saved;
   }
 
-  Finder field(String label) =>
-      find.widgetWithText(TextFormField, label);
+  Finder field(String label) => find.widgetWithText(TextFormField, label);
 
   testWidgets('half ECTS and a German grade by tap', (tester) async {
-    final saved = await fill(tester, steps: () async {
-      await tester.enterText(field('Name *'), 'Ethik');
-      await tester.enterText(field('ECTS *'), '1,5');
-      await tester.tap(find.text('Klausur bestanden'));
-      await tester.pumpAndSettle();
-      // The German steps, no 2,1.
-      expect(find.byKey(const Key('grade-2,3')), findsOneWidget);
-      expect(find.byKey(const Key('grade-2,1')), findsNothing);
-      await tester.tap(find.byKey(const Key('grade-2,0')));
-      await tester.pumpAndSettle();
-      expect(find.text('2,0'), findsWidgets);
-    });
+    final saved = await fill(
+      tester,
+      steps: () async {
+        await tester.enterText(field('Name *'), 'Ethik');
+        await tester.enterText(field('ECTS *'), '1,5');
+        await tester.tap(find.text('Klausur bestanden'));
+        await tester.pumpAndSettle();
+        // The German steps, no 2,1.
+        expect(find.byKey(const Key('grade-2,3')), findsOneWidget);
+        expect(find.byKey(const Key('grade-2,1')), findsNothing);
+        await tester.tap(find.byKey(const Key('grade-2,0')));
+        await tester.pumpAndSettle();
+        expect(find.text('2,0'), findsWidgets);
+      },
+    );
 
     expect(saved!.ects, 1.5);
     expect(saved.grade, 2.0);
   });
 
   testWidgets('a typed grade the scale lacks is refused', (tester) async {
-    final saved = await fill(tester,
-        scale: GradeScale.austria, steps: () async {
-      await tester.enterText(field('Name *'), 'Mathe');
-      await tester.enterText(field('ECTS *'), '5');
-      await tester.tap(find.text('Klausur bestanden'));
-      await tester.pumpAndSettle();
-      expect(find.byKey(const Key('grade-2')), findsOneWidget);
-      await tester.enterText(find.byKey(const Key('grade-field')), '2,3');
-      await tester.pumpAndSettle();
-    });
+    final saved = await fill(
+      tester,
+      scale: GradeScale.austria,
+      steps: () async {
+        await tester.enterText(field('Name *'), 'Mathe');
+        await tester.enterText(field('ECTS *'), '5');
+        await tester.tap(find.text('Klausur bestanden'));
+        await tester.pumpAndSettle();
+        expect(find.byKey(const Key('grade-2')), findsOneWidget);
+        await tester.enterText(find.byKey(const Key('grade-field')), '2,3');
+        await tester.pumpAndSettle();
+      },
+    );
 
     expect(saved, isNull);
     expect(find.textContaining('Gibt es in Österreich nicht'), findsOneWidget);
   });
 
-  testWidgets('a grade from the old slider stays valid when editing',
-      (tester) async {
+  testWidgets('a grade from the old slider stays valid when editing', (
+    tester,
+  ) async {
     final old = Lecture(
       id: 'l1',
       name: 'Physik',
@@ -83,9 +91,13 @@ void main() {
       passed: true,
       grade: 2.1,
     );
-    final saved = await fill(tester, existing: old, steps: () async {
-      await tester.enterText(field('Name *'), 'Physik 1');
-    });
+    final saved = await fill(
+      tester,
+      existing: old,
+      steps: () async {
+        await tester.enterText(field('Name *'), 'Physik 1');
+      },
+    );
 
     expect(saved!.name, 'Physik 1');
     expect(saved.grade, 2.1);

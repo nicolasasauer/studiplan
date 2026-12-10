@@ -20,6 +20,7 @@ class StudyPlan {
   String startSeason; // 'winter' | 'summer'
   bool isConfigured;
   bool weightAverageGradeByEcts;
+
   /// ECTS the whole degree needs (e.g. 180), or null when not set.
   int? targetEcts;
 
@@ -44,37 +45,41 @@ class StudyPlan {
     this.startYear,
     List<Semester>? semesters,
     List<Lecture>? parkingLot,
-  })  : semesters = semesters ?? [],
-        parkingLot = parkingLot ?? [];
+  }) : semesters = semesters ?? [],
+       parkingLot = parkingLot ?? [];
 
   factory StudyPlan.fromJson(Map<String, dynamic> json) {
-    final planName = json['planName'] is String &&
+    final planName =
+        json['planName'] is String &&
             (json['planName'] as String).trim().isNotEmpty
         ? (json['planName'] as String).trim()
         : defaultPlanName;
     final regularSemesters = json['regularSemesters'] is num
         ? (json['regularSemesters'] as num).toInt()
         : 6;
-    final startSeason = json['startSeason'] is String &&
+    final startSeason =
+        json['startSeason'] is String &&
             (json['startSeason'] == 'winter' || json['startSeason'] == 'summer')
         ? json['startSeason'] as String
         : 'winter';
 
-    final semesters = (json['semesters'] as List<dynamic>?)
+    final semesters =
+        (json['semesters'] as List<dynamic>?)
             ?.whereType<Map>()
             .map((s) => Semester.fromJson(Map<String, dynamic>.from(s)))
             .toList() ??
         [];
-    final parkingLot = (json['parkingLot'] as List<dynamic>?)
+    final parkingLot =
+        (json['parkingLot'] as List<dynamic>?)
             ?.whereType<Map>()
-            .map((l) =>
-                Lecture.fromJson(Map<String, dynamic>.from(l)).copyWith(
-                  semesterId: null,
-                ))
+            .map(
+              (l) => Lecture.fromJson(
+                Map<String, dynamic>.from(l),
+              ).copyWith(semesterId: null),
+            )
             .toList() ??
         [];
-    final inferredConfigured =
-        semesters.isNotEmpty || parkingLot.isNotEmpty;
+    final inferredConfigured = semesters.isNotEmpty || parkingLot.isNotEmpty;
 
     return StudyPlan(
       planName: planName,
@@ -82,13 +87,12 @@ class StudyPlan {
       startSeason: startSeason,
       isConfigured: json.containsKey('isConfigured')
           ? json['isConfigured'] is bool
-              ? json['isConfigured'] as bool
-              : inferredConfigured
+                ? json['isConfigured'] as bool
+                : inferredConfigured
           : inferredConfigured,
-      weightAverageGradeByEcts:
-          json['weightAverageGradeByEcts'] is bool
-              ? json['weightAverageGradeByEcts'] as bool
-              : false,
+      weightAverageGradeByEcts: json['weightAverageGradeByEcts'] is bool
+          ? json['weightAverageGradeByEcts'] as bool
+          : false,
       targetEcts: normalizeTargetEcts(json['targetEcts']),
       gradeScale: GradeScale.fromId(json['gradeScale']),
       startYear: normalizeStartYear(json['startYear']),
@@ -98,18 +102,18 @@ class StudyPlan {
   }
 
   Map<String, dynamic> toJson() => {
-        'planName': planName,
-        'regularSemesters': regularSemesters,
-        'startSeason': startSeason,
-        'isConfigured': isConfigured,
-        'weightAverageGradeByEcts': weightAverageGradeByEcts,
-        // Left out when unset; older app versions ignore the key either way.
-        if (targetEcts != null) 'targetEcts': targetEcts,
-        'gradeScale': gradeScale.id,
-        if (startYear != null) 'startYear': startYear,
-        'semesters': semesters.map((s) => s.toJson()).toList(),
-        'parkingLot': parkingLot.map((l) => l.toJson()).toList(),
-      };
+    'planName': planName,
+    'regularSemesters': regularSemesters,
+    'startSeason': startSeason,
+    'isConfigured': isConfigured,
+    'weightAverageGradeByEcts': weightAverageGradeByEcts,
+    // Left out when unset; older app versions ignore the key either way.
+    if (targetEcts != null) 'targetEcts': targetEcts,
+    'gradeScale': gradeScale.id,
+    if (startYear != null) 'startYear': startYear,
+    'semesters': semesters.map((s) => s.toJson()).toList(),
+    'parkingLot': parkingLot.map((l) => l.toJson()).toList(),
+  };
 
   /// [semester] alone, laid out like a whole plan, for Focus Flow's
   /// "Aus StudiPlan übernehmen". Focus Flow reads it like a full export and
@@ -196,11 +200,9 @@ class StudyPlan {
   // counts towards none of the totals: not the planned ECTS, not the passed
   // ones and not the grade average.
 
-  double get totalEcts =>
-      semesters.fold(0.0, (s, sem) => s + sem.totalEcts);
+  double get totalEcts => semesters.fold(0.0, (s, sem) => s + sem.totalEcts);
 
-  double get passedEcts =>
-      semesters.fold(0.0, (s, sem) => s + sem.passedEcts);
+  double get passedEcts => semesters.fold(0.0, (s, sem) => s + sem.passedEcts);
 
   double? get averageGrade =>
       calculateAverageGrade(weightedByEcts: weightAverageGradeByEcts);
@@ -216,8 +218,10 @@ class StudyPlan {
           graded.length;
     }
 
-    final totalWeightedEcts =
-        graded.fold<double>(0, (sum, lecture) => sum + lecture.ects);
+    final totalWeightedEcts = graded.fold<double>(
+      0,
+      (sum, lecture) => sum + lecture.ects,
+    );
     if (totalWeightedEcts == 0) return null;
 
     final weightedTotal = graded.fold<double>(

@@ -40,18 +40,22 @@ void main() {
       late Color onLight;
       late Color onDark;
       for (final theme in [AppTheme.light(), AppTheme.dark()]) {
-        await tester.pumpWidget(MaterialApp(
-          theme: theme,
-          home: Builder(builder: (context) {
-            final tone = context.tone(Colors.green);
-            if (theme.brightness == Brightness.light) {
-              onLight = tone;
-            } else {
-              onDark = tone;
-            }
-            return const SizedBox();
-          }),
-        ));
+        await tester.pumpWidget(
+          MaterialApp(
+            theme: theme,
+            home: Builder(
+              builder: (context) {
+                final tone = context.tone(Colors.green);
+                if (theme.brightness == Brightness.light) {
+                  onLight = tone;
+                } else {
+                  onDark = tone;
+                }
+                return const SizedBox();
+              },
+            ),
+          ),
+        );
         // The theme change animates; let it finish before reading.
         await tester.pumpAndSettle();
       }

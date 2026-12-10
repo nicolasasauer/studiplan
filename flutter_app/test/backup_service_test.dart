@@ -56,10 +56,13 @@ void main() {
     await s.setInterval(BackupInterval.daily);
 
     await s.runIfDue(() async => plans);
-    expect(folder.files.keys, containsAll([
-      'studiplan-backup_bachelor-mechatronik_2026-10-19.json',
-      'studiplan-backup_master_2026-10-19.json',
-    ]));
+    expect(
+      folder.files.keys,
+      containsAll([
+        'studiplan-backup_bachelor-mechatronik_2026-10-19.json',
+        'studiplan-backup_master_2026-10-19.json',
+      ]),
+    );
     expect(s.isDue, isFalse);
 
     now = now.add(const Duration(hours: 23, minutes: 30));
@@ -90,10 +93,11 @@ void main() {
       now = DateTime(2026, 10, day, 8);
       await s.runNow(plans);
     }
-    final mechatronik = folder.files.keys
-        .where((n) => n.contains('bachelor-mechatronik'))
-        .toList()
-      ..sort();
+    final mechatronik =
+        folder.files.keys
+            .where((n) => n.contains('bachelor-mechatronik'))
+            .toList()
+          ..sort();
     expect(mechatronik, hasLength(BackupService.keep));
     expect(mechatronik.first, endsWith('2026-10-03.json'));
     expect(folder.files, contains('notizen.txt'));
@@ -125,8 +129,10 @@ void main() {
   });
 
   test('file names are safe', () {
-    expect(BackupService.slugFor('Bachelor Größe & Übung!'),
-        'bachelor-groesse-uebung');
+    expect(
+      BackupService.slugFor('Bachelor Größe & Übung!'),
+      'bachelor-groesse-uebung',
+    );
     expect(BackupService.slugFor('***'), 'plan');
   });
 }
